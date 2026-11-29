@@ -1,0 +1,20 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\UseCases\EnrollmentGoal;
+
+use App\Models\EnrollmentGoal;
+use Illuminate\Support\Facades\DB;
+
+final class UpdateAction
+{
+    public function __invoke(EnrollmentGoal $goal, array $validated): EnrollmentGoal
+    {
+        return DB::transaction(function () use ($goal, $validated) {
+            $goal->update($validated);
+
+            return $goal->fresh();
+        });
+    }
+}

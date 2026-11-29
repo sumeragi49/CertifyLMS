@@ -94,7 +94,7 @@ class MeetingPackController extends Controller
         $action($plan,$request->validated());
 
         return redirect()
-            ->route('admin.meeting-packs.update', $plan)
+            ->route('admin.meeting-packs.show', $plan)
             ->with('success', "$plan->name へ更新しました。");
     }
 

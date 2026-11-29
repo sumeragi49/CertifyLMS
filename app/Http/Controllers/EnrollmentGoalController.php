@@ -6,7 +6,9 @@ use Illuminate\Http\Request;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
 use App\Http\Requests\EnrollmentGoal\StoreRequest;
+use App\Http\Requests\EnrollmentGoal\UpdateRequest;
 use App\UseCases\EnrollmentGoal\StoreAction;
+use App\UseCases\EnrollmentGoal\UpdateAction;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -63,9 +65,13 @@ class EnrollmentGoalController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(EnrollmentGoal $goal, UpdateRequest $request, UpdateAction $action)
     {
-        //
+        $action($goal,$request->validated());
+
+        return redirect()
+            ->route('enrollments.show', $goal['enrollment_id'])
+            ->with('success', "学習目標を更新しました。");
     }
 
     /**
