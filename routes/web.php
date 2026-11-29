@@ -13,6 +13,7 @@ use App\Http\Controllers\ChatRoomController;
 use App\Http\Controllers\ContentSearchController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
+use App\Http\Controllers\EnrollmentGoalController;
 use App\Http\Controllers\EnrollmentManagementController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LearningHourTargetController;
@@ -120,6 +121,20 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
         ->name('qa-board.resolve');
     Route::post('qa-board/{thread}/unresolve', [QaThreadController::class, 'unResolve'])
         ->name('qa-board.unresolve');
+
+    //資格の学習目標(作成,更新,削除,read_atの更新,削除)
+    Route::post('/enrollments/{enrollment}/goals', [EnrollmentGoalController::class, 'store'])
+        ->name('enrollments.goals.store');
+    Route::get('/enrollment-goals/{goal}/edit', [EnrollmentGoalController::class, 'edit'])
+        ->name('enrollment-goals.edit');
+    Route::patch('/enrollment-goals/{goal}', [EnrollmentGoalController::class, 'update'])
+        ->name('enrollment-goals.update');
+    Route::delete('/enrollment-goals/{goal}', [EnrollmentGoalController::class, 'destroy'])
+        ->name('enrollment-goals.destroy');
+    Route::post('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'markArchive'])
+        ->name('enrollment-goals.markAchieved');
+    Route::delete('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'unmarkArchive'])
+        ->name('enrollment-goals.unmarkAchieved');
 });
 
 // ============================================================
