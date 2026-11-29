@@ -3,7 +3,6 @@
 namespace Database\Factories;
 
 use App\Enums\QaThreadStatus;
-use App\Enums\TermType;
 use App\Models\Certificate;
 use App\Models\Certification;
 use App\Models\QaThread;
