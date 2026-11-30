@@ -143,6 +143,11 @@ class Enrollment extends Model
         return $this->hasOne(LearningHourTarget::class);
     }
 
+    public function goals(): HasMany
+    {
+        return $this->hasMany(EnrollmentGoal::class);
+    }
+
     public function scopeLearning(Builder $query): Builder
     {
         return $query->where('status', EnrollmentStatus::Learning->value);

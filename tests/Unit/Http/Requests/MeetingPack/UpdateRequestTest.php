@@ -15,6 +15,8 @@ class UpdateRequestTest extends TestCase
     /**
      * A basic unit test example.
      */
+    use RefreshDatabase;
+
     public function test_validation_passes_with_valid_meeting_pack(): void
     {
         $admin = User::factory()->admin()->create();

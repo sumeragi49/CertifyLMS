@@ -12,7 +12,7 @@ class StoreRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return $this->user()?->can('create', Thread::class) ?? false;
+        return $this->user()?->can('create', QaThread::class) ?? false;
     }
 
     /**

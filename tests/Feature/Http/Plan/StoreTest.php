@@ -69,7 +69,7 @@ class StoreTest extends TestCase
             ->assertSessionHasErrors('sort_order');
     }
 
-     public function test_coach_cannot_create_plan(): void
+    public function test_coach_cannot_create_plan(): void
     {
         $coach = User::factory()->coach()->create();
 
@@ -80,7 +80,7 @@ class StoreTest extends TestCase
 
     public function test_student_cannot_create_plan(): void
     {
-        $student = User::factory()->coach()->create();
+        $student = User::factory()->student()->create();
 
         $response = $this->actingAs($student)->post(route('admin.plans.store'), $this->payload());
 
