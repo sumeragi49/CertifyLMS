@@ -9,6 +9,7 @@ use App\Http\Requests\EnrollmentGoal\StoreRequest;
 use App\Http\Requests\EnrollmentGoal\UpdateRequest;
 use App\UseCases\EnrollmentGoal\StoreAction;
 use App\UseCases\EnrollmentGoal\UpdateAction;
+use App\UseCases\EnrollmentGoal\DestroyAction;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -77,8 +78,14 @@ class EnrollmentGoalController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(EnrollmentGoal $goal, DestroyAction $action)
     {
-        //
+        $this->authorize('delete', $goal);
+
+        $action($goal);
+
+        return redirect()
+            ->route('enrollments.show', $goal['enrollment_id'])
+            ->with('success', "学習目標を削除しました。");
     }
 }
