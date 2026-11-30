@@ -35,7 +35,7 @@ class EnrollmentGoalPolicyTest extends TestCase
         $this->assertTrue($policy->unmarkAchieved($student, $goal));
     }
 
-    public function test_admin_and_coach_and_other_student_cannot_manage_meeting_plans(): void
+    public function test_admin_and_coach_and_other_student_cannot_manage_enrollment_goals(): void
     {
         $student = User::factory()->student()->create();
         $admin = User::factory()->admin()->create();
