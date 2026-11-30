@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
 use App\Http\Requests\EnrollmentGoal\StoreRequest;
@@ -10,6 +11,8 @@ use App\Http\Requests\EnrollmentGoal\UpdateRequest;
 use App\UseCases\EnrollmentGoal\StoreAction;
 use App\UseCases\EnrollmentGoal\UpdateAction;
 use App\UseCases\EnrollmentGoal\DestroyAction;
+use App\UseCases\EnrollmentGoal\AchieveAction;
+use App\UseCases\EnrollmentGoal\UnachieveAction;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -87,5 +90,39 @@ class EnrollmentGoalController extends Controller
         return redirect()
             ->route('enrollments.show', $goal['enrollment_id'])
             ->with('success', "学習目標を削除しました。");
+    }
+
+    public function markAchieve(User $student, EnrollmentGoal $goal, AchieveAction $action): RedirectResponse
+    {
+        $this->authorize('markAchieved', $goal);
+
+        try {
+            $action($goal, $student);
+
+            return redirect()
+                ->route('enrollments.show', $goal['enrollment_id'])
+                ->with('success', "学習目標を達成状態にしました。");
+        } catch (\Exception $e) {
+            return redirect()
+            -> route('enrollments.show', $goal['enrollment_id'])
+                ->with('error', "学習目標は既に達成状態にです。");
+        }
+    }
+    
+    public function unmarkAchieve(User $student, EnrollmentGoal $goal, UnachieveAction $action): RedirectResponse
+    {
+        $this->authorize('unmarkAchieved', $goal);
+
+        try {
+            $action($goal, $student);
+
+            return redirect()
+                ->route('enrollments.show', $goal['enrollment_id'])
+                ->with('success', "学習目標を未達成状態にしました。");
+        } catch (\Exception $e) {
+            return redirect()
+            -> route('enrollments.show', $goal['enrollment_id'])
+                ->with('error', "学習目標は既に未達成状態にです。");
+        }
     }
 }

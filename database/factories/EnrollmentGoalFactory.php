@@ -25,14 +25,14 @@ class EnrollmentGoalFactory extends Factory
             'title' => fake()->sentence(1),
             'target_date' => now()->format('Y-m-d'),
             'description' => fake()->sentence(4),
-            'archived_at' => null,
+            'achieved_at' => null,
         ];
     }
 
     public function archived(): static
     {
         return $this->state(fn () => [
-            'archived_at' => now()->addDays(3),
+            'achieved_at' => now()->addDays(3),
         ]);
     }
 }

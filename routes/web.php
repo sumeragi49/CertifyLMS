@@ -131,9 +131,9 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
         ->name('enrollment-goals.update');
     Route::delete('/enrollment-goals/{goal}', [EnrollmentGoalController::class, 'destroy'])
         ->name('enrollment-goals.destroy');
-    Route::post('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'markArchive'])
+    Route::post('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'markAchieve'])
         ->name('enrollment-goals.markAchieved');
-    Route::delete('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'unmarkArchive'])
+    Route::delete('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'unmarkAchieve'])
         ->name('enrollment-goals.unmarkAchieved');
 });
 

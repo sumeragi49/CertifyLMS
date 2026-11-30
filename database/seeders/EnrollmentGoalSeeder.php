@@ -48,31 +48,31 @@ class EnrollmentGoalSeeder extends Seeder
                 'title' => 'セクション1の終了',
                 'target_date' => now()->subMonths(1)->format('Y-m-d'),
                 'description' => "目標は1か月以内です。テストでは6割を目指します。",
-                'archived_at' => now()->subDays(15),
+                'achieved_at' => now()->subDays(15),
             ],
             [
                 'title' => 'セクション2の終了',
                 'target_date' => now()->subDays(21)->format('Y-m-d'),
                 'description' => "目標は3週間以内です。テストでは6割を目指します。",
-                'archived_at' => null,
+                'achieved_at' => null,
             ],
             [
                 'title' => 'セクション3の終了',
                 'target_date' => now()->subDays(14)->format('Y-m-d'),
                 'description' => "目標は2か月以内です。テストでは8割を目指します。",
-                'archived_at' => null,
+                'achieved_at' => null,
             ],
             [
                 'title' => 'セクション4の終了',
                 'target_date' => now()->subDays(7)->format('Y-m-d'),
                 'description' => "目標は1週間以内です。テストでは9割を目指します。",
-                'archived_at' => null,
+                'achieved_at' => null,
             ],
             [
                 'title' => 'セクション5の終了',
                 'target_date' => now()->addDays(7)->format('Y-m-d'),
                 'description' => "目標は3週間以内です。テストでは6割を目指します。",
-                'archived_at' => null,
+                'achieved_at' => null,
             ],
         ];
 
@@ -85,7 +85,7 @@ class EnrollmentGoalSeeder extends Seeder
                     'title' => $row['title'],
                     'target_date' => $row['target_date'],
                     'description' => $row['description'],
-                    'archived_at' => $row['archived_at'],
+                    'achieved_at' => $row['achieved_at'],
                 ])
                 ->create();
         }

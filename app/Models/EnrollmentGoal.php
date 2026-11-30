@@ -24,11 +24,11 @@ class EnrollmentGoal extends Model
         'title',
         'target_date',
         'description',
-        'archived_at',
+        'achieved_at',
     ];
 
     protected $casts = [
         'target_date' => 'date',
-        'archived_at' => 'datetime',
+        'achieved_at' => 'datetime',
     ];
 }

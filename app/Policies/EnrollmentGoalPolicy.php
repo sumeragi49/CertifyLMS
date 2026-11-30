@@ -52,16 +52,16 @@ class EnrollmentGoalPolicy
     /**
      * Determine whether the user can restore the model.
      */
-    public function restore(User $user, EnrollmentGoal $enrollmentGoal): bool
+    public function markAchieved(User $user, EnrollmentGoal $goal): bool
     {
-        //
+        return $user->id === $goal->user_id;
     }
 
     /**
      * Determine whether the user can permanently delete the model.
      */
-    public function forceDelete(User $user, EnrollmentGoal $enrollmentGoal): bool
+    public function unmarkAchieved(User $user, EnrollmentGoal $goal): bool
     {
-        //
+        return $user->id === $goal->user_id;
     }
 }

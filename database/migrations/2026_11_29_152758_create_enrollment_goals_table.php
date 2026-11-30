@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('title', 100);
             $table->date('target_date')->nullable();
             $table->text('description')->nullable();
-            $table->timestamp('archived_at')->nullable();
+            $table->timestamp('achieved_at')->nullable();
             $table->timestamps();
         });
     }
