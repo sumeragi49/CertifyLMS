@@ -122,7 +122,7 @@ class EnrollmentGoalController extends Controller
         } catch (\Exception $e) {
             return redirect()
             -> route('enrollments.show', $goal['enrollment_id'])
-                ->with('error', "学習目標は既に未達成状態にです。");
+                ->with('error', "学習目標は既に未達成状態です。");
         }
     }
 }
