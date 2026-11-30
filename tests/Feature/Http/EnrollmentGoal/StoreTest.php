@@ -66,7 +66,7 @@ class StoreTest extends TestCase
         $response->assertSessionHasErrors('title');
     }
 
-    public function test_coach_cannot_create_plan(): void
+    public function test_coach_cannot_create_enrollment_goal(): void
     {
         $coach = User::factory()->coach()->create();
         $enrollment = Enrollment::factory()->learning()->create([
@@ -86,7 +86,7 @@ class StoreTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function test_admin_cannot_create_plan(): void
+    public function test_admin_cannot_create_enrollment_goal(): void
     {
         $admin = User::factory()->admin()->create();
         $enrollment = Enrollment::factory()->learning()->create([
