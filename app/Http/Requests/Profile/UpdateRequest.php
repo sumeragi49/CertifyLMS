@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Profile;
 
+use App\Enums\UserRole;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest
@@ -11,6 +12,10 @@ class UpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
+        if ($this->has('meeting_url')) {
+            return $this->user()?->role === UserRole::Coach;
+        }
+
         return true;
     }
 
@@ -31,7 +36,7 @@ class UpdateRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name' => 'プラン名',
+            'name' => '氏名',
             'bio' => '自己紹介',
             'meeting_url' => '面談Url',
         ];
