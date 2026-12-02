@@ -19,22 +19,6 @@ use Illuminate\Http\RedirectResponse;
 class EnrollmentGoalController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
     public function store(StoreRequest $request, Enrollment $enrollment, StoreAction $action): RedirectResponse
@@ -44,14 +28,6 @@ class EnrollmentGoalController extends Controller
         return redirect()
             ->route('enrollments.show', $goal['enrollment_id'])
             ->with('success', "学習目標を作成しました。");
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
     }
 
     /**
