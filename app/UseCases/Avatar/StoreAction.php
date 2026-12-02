@@ -14,9 +14,9 @@ final class StoreAction
         if(request('avatar')) {
             $file = request()->file('avatar')->getClientOriginalName();
 
-            $name = date('Ymd_His').'_'. $file;
+            $name = now()->format('Ymd_His').'_'. $file;
 
-            request()->file('avatar')->move('storage/images/', $name);
+            request()->file('avatar')->storeAs('images', $name, 'public');
 
             $validated['avatar'] = '/storage/images/' . $name;
         }

@@ -22,7 +22,7 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'avatar' => ['required', 'image', 'mimes:png,jpg,jpeg,webp,max:2048'],
+            'avatar' => ['required', 'image', 'mimes:png,jpg,jpeg,webp','max:2048'],
         ];
     }
 
