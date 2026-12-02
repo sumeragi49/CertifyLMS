@@ -25,4 +25,11 @@ class StoreRequest extends FormRequest
             'avatar' => ['required', 'image', 'mimes:png,jpg,jpeg,webp,max:2048'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'avatar' => 'アバター画像',
+        ];
+    }
 }

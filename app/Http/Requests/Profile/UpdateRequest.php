@@ -27,4 +27,13 @@ class UpdateRequest extends FormRequest
             'meeting_url' => ['nullable', 'url:http,https', 'max:500'],
         ];
     }
+
+    public function attributes(): array
+    {
+        return [
+            'name' => 'プラン名',
+            'bio' => '自己紹介',
+            'meeting_url' => '面談Url',
+        ];
+    }
 }
