@@ -9,6 +9,8 @@ use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_user_passes_with_valid_profile(): void
     {
         $user = User::factory()->create();

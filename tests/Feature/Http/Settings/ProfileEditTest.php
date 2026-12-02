@@ -9,6 +9,8 @@ use Tests\TestCase;
 
 class ProfileEditTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_user_can_view_profiles_list(): void
     {
         $user = User::factory()->create();
