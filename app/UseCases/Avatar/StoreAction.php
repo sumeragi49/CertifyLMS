@@ -21,12 +21,6 @@ final class StoreAction
             $validated['avatar'] = '/storage/images/' . $name;
         }
 
-        /*
-        return DB::transaction(fn () => User::update([
-            'avatar_url' => $validated['avatar'],
-        ]));
-        */
-
         return DB::transaction(function () use ($user,$validated) {
             $user->update([
                 'avatar_url' => $validated['avatar'],
