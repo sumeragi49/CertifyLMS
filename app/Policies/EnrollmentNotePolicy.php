@@ -23,7 +23,7 @@ class EnrollmentNotePolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, [UserRole::Coach], true);
+        return in_array($user->role, [UserRole::Admin, UserRole::Coach], true);
     }
 
     /**

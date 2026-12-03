@@ -59,7 +59,7 @@ class EnrollmentNotePolicyTest extends TestCase
         $policy = new EnrollmentNotePolicy;
 
         $this->assertTrue($policy->viewAny($admin, $enrollment));
-        $this->assertFalse($policy->create($admin));
+        $this->assertTrue($policy->create($admin));
         $this->assertTrue($policy->update($admin, $note));
         $this->assertTrue($policy->delete($admin, $note));
     }

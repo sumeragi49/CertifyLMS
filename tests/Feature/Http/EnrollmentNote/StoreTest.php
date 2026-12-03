@@ -82,6 +82,12 @@ class StoreTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('enrollments.notes.store', $enrollment), $note);
 
-        $response->assertForbidden();
+        $response->assertSessionDoesntHaveErrors();
+        $response->assertStatus(302);
+        $this->assertDatabaseHas('enrollment_notes', [
+            'author_id' => $admin->id,
+            'enrollment_id' => $enrollment->id,
+            'body' => 'いい調子です。このまま頑張りましょう。'
+        ]);
     }
 }
