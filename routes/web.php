@@ -15,6 +15,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentGoalController;
 use App\Http\Controllers\EnrollmentManagementController;
+use App\Http\Controllers\EnrollmentNoteController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LearningHourTargetController;
 use App\Http\Controllers\MeetingController;
@@ -582,6 +583,21 @@ Route::middleware(['auth', 'role:student,coach', 'active-learning'])->group(func
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])
         ->name('notifications.markAllAsRead');
 });
+
+// ============================================================
+// 管理者・コーチ共有 — コーチメモ機能(保存、編集、更新、削除)
+// ============================================================
+Route::middleware(['auth', 'role:admin,coach', 'active-learning'])->group(function () {
+    Route::post('/enrollments/{enrollment}/notes', [EnrollmentNoteController::class, 'store'])
+        ->name('enrollments.notes.store');
+    Route::get('/enrollment-notes/{note}/edit', [EnrollmentNoteController::class, 'edit'])
+        ->name('enrollment-notes.edit');
+    Route::patch('/enrollment-notes/{note}', [EnrollmentNoteController::class, 'update'])
+        ->name('enrollment-notes.update');
+    Route::delete('/enrollment-notes/{note}', [EnrollmentNoteController::class, 'destroy'])
+        ->name('enrollment-notes.destroy');
+});
+
 // ============================================================
 // 開発専用: 共通コンポーネントショーケース(APP_ENV=local のみ表示)
 // ============================================================
