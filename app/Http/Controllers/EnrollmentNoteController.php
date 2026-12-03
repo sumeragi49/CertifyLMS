@@ -35,9 +35,13 @@ class EnrollmentNoteController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(EnrollmentNote $enrollmentNote)
+    public function edit(EnrollmentNote $note): View
     {
-        //
+        $this->authorize('update', $note);
+
+        return view('enrollment-note.edit', [
+            'note' => $note,
+        ]);
     }
 
     /**

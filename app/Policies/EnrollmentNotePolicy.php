@@ -19,14 +19,6 @@ class EnrollmentNotePolicy
     }
 
     /**
-     * Determine whether the user can view the model.
-     */
-    public function view(User $user, EnrollmentNote $enrollmentNote): bool
-    {
-        //
-    }
-
-    /**
      * Determine whether the user can create models.
      */
     public function create(User $user): bool
@@ -48,21 +40,5 @@ class EnrollmentNotePolicy
     public function delete(User $user, EnrollmentNote $note): bool
     {
         return $user->id === $note->author_id || in_array($user->role, [UserRole::Admin], true);
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, EnrollmentNote $enrollmentNote): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, EnrollmentNote $enrollmentNote): bool
-    {
-        //
     }
 }
