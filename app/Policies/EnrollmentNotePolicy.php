@@ -29,9 +29,9 @@ class EnrollmentNotePolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user, Enrollment $enrollment): bool
+    public function create(User $user): bool
     {
-        return in_array($user->role, [UserRole::Admin, UserRole::Coach], true);
+        return in_array($user->role, [UserRole::Coach], true);
     }
 
     /**
@@ -39,7 +39,7 @@ class EnrollmentNotePolicy
      */
     public function update(User $user, EnrollmentNote $note): bool
     {
-        return $user->id === $note->user_id || in_array($user->role, [UserRole::Admin], true);
+        return $user->id === $note->author_id || in_array($user->role, [UserRole::Admin], true);
     }
 
     /**
@@ -47,7 +47,7 @@ class EnrollmentNotePolicy
      */
     public function delete(User $user, EnrollmentNote $note): bool
     {
-        return $user->id === $note->user_id || in_array($user->role, [UserRole::Admin], true);
+        return $user->id === $note->author_id || in_array($user->role, [UserRole::Admin], true);
     }
 
     /**

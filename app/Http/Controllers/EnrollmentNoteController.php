@@ -2,34 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreEnrollmentNoteRequest;
+use App\Http\Requests\EnrollmentNote\StoreRequest;
 use App\Http\Requests\UpdateEnrollmentNoteRequest;
+use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
+use App\UseCases\EnrollmentNote\StoreAction;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class EnrollmentNoteController extends Controller
 {
     /**
-     * Display a listing of the resource.
-     */
-    public function index()
-    {
-        //
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreEnrollmentNoteRequest $request)
+    public function store(StoreRequest $request, Enrollment $enrollment, StoreAction $action): RedirectResponse
     {
-        //
+        $note = $action($request->user(),$request->validated(),$enrollment);
+
+        return redirect()
+            ->route('enrollments.show', $note['enrollment_id'])
+            ->with('success', "新規のコーチメモを作成しました。");
     }
 
     /**

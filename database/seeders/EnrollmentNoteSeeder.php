@@ -44,6 +44,8 @@ class EnrollmentNoteSeeder extends Seeder
 
         $this->createEnrollmentNote1($coach1, $enrollments1);
         $this->createEnrollmentNote2($coach2, $enrollments2);
+        $this->createEnrollmentNote3($coach1, $enrollments1);
+        $this->createEnrollmentNote4($coach2, $enrollments2);
     }
 
     private function createEnrollmentNote1(User $coach1, $enrollments1): array
@@ -76,5 +78,37 @@ class EnrollmentNoteSeeder extends Seeder
         }
 
         return $enrollmentNotes2;
+    }
+
+    private function createEnrollmentNote3(User $coach1, $enrollments1): array
+    {
+        $enrollmentNotes3 = [];
+        foreach ($enrollments1 as $row) {
+            $enrollmentNotes3[] = EnrollmentNote::factory()
+                ->state([
+                    'author_id' => $coach1->id,
+                    'enrollment_id' => $row->id,
+                    'body' => 'かなり頑張っているようで、学習時間も申し分ないです。もしも今のままなら安定して突破できると思います。',
+                ])
+                ->create();
+        }
+
+        return $enrollmentNotes3;
+    }
+
+    private function createEnrollmentNote4(User $coach2, $enrollments2): array
+    {
+        $enrollmentNotes4 = [];
+        foreach ($enrollments2 as $row) {
+            $enrollmentNotes4[] = EnrollmentNote::factory()
+                ->state([
+                    'author_id' => $coach2->id,
+                    'enrollment_id' => $row->id,
+                    'body' => 'かなり頑張っているようで、学習時間も申し分ないです。もしも今のままなら安定して突破できると思います。',
+                ])
+                ->create();
+        }
+
+        return $enrollmentNotes4;
     }
 }
