@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EnrollmentNote\StoreRequest;
-use App\Http\Requests\UpdateEnrollmentNoteRequest;
+use App\Http\Requests\EnrollmentNote\UpdateRequest;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
 use App\UseCases\EnrollmentNote\StoreAction;
+use App\UseCases\EnrollmentNote\UpdateAction;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -47,9 +48,13 @@ class EnrollmentNoteController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateEnrollmentNoteRequest $request, EnrollmentNote $enrollmentNote)
+    public function update(UpdateRequest $request, EnrollmentNote $note, UpdateAction $action): RedirectResponse
     {
-        //
+        $action($request->user(), $note, $request->validated());
+
+        return redirect()
+            ->route('enrollments.show', $note['enrollment_id'])
+            ->with('success', "コーチメモを更新しました。");
     }
 
     /**

@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\EnrollmentGoal;
 
-use App\Models\EnrollmentGoal;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest

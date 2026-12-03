@@ -11,7 +11,7 @@ class UpdateRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return $this->user()?->can('update', $this->route('note')) ?? false;
     }
 
     /**
@@ -22,7 +22,14 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'body' => ['required', 'string', 'max:2000'],
+        ];
+    }
+
+    public function attributes(): array
+    {
+        return [
+            'body' => 'メモ',
         ];
     }
 }
