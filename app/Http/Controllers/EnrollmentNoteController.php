@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\EnrollmentNote\StoreRequest;
@@ -8,6 +10,7 @@ use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
 use App\UseCases\EnrollmentNote\StoreAction;
 use App\UseCases\EnrollmentNote\UpdateAction;
+use App\UseCases\EnrollmentNote\DestroyAction;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -23,14 +26,6 @@ class EnrollmentNoteController extends Controller
         return redirect()
             ->route('enrollments.show', $note['enrollment_id'])
             ->with('success', "新規のコーチメモを作成しました。");
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(EnrollmentNote $enrollmentNote)
-    {
-        //
     }
 
     /**
@@ -50,7 +45,7 @@ class EnrollmentNoteController extends Controller
      */
     public function update(UpdateRequest $request, EnrollmentNote $note, UpdateAction $action): RedirectResponse
     {
-        $action($request->user(), $note, $request->validated());
+        $action($note, $request->validated());
 
         return redirect()
             ->route('enrollments.show', $note['enrollment_id'])
@@ -60,8 +55,14 @@ class EnrollmentNoteController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(EnrollmentNote $enrollmentNote)
+    public function destroy(EnrollmentNote $note, DestroyAction $action): RedirectResponse
     {
-        //
+        $this->authorize('delete', $note);
+
+        $action($note);
+
+        return redirect()
+            ->route('enrollments.show', $note['enrollment_id'])
+            ->with('success', "コーチメモを削除しました。");
     }
 }
