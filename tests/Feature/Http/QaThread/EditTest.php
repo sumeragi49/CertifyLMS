@@ -13,6 +13,8 @@ class EditTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     public function test_student_can_view_qa_thread_edit(): void
     {
         $qaThread = QaThread::factory()->createCertificate()->create();
