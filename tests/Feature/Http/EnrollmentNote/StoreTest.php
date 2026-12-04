@@ -53,7 +53,7 @@ class StoreTest extends TestCase
         $response->assertSessionHasErrors('body');
     }
 
-    public function test_student_can_store_enrollment_note(): void
+    public function test_student_cannot_store_enrollment_note(): void
     {
         $student = User::factory()->student()->create();
         $enrollment = Enrollment::factory()->learning()->create();
