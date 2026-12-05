@@ -22,7 +22,7 @@ class AnnouncementPolicy
      */
     public function view(User $user, Announcement $announcement): bool
     {
-        //
+        return $user->role === UserRole::Admin;
     }
 
     /**

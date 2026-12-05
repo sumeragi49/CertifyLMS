@@ -61,9 +61,13 @@ class AnnouncementController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Announcement $announcement)
+    public function show(Announcement $announcement): View
     {
-        //
+        $this->authorize('view', $announcement);
+
+        return view('announcement.management.show', [
+            'announcement' => $announcement,
+        ]);
     }
 
     /**
