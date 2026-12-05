@@ -26,10 +26,6 @@ final class IndexAction
             $threads = QaThread::with(['certification.certificates', 'user', 'replies'])
                     -> withCount('replies')
                     -> whereHas(
-                        'certification.certificates',
-                        fn ($q) => $q->where('status', 'published'),
-                    )
-                    -> whereHas(
                         'certification',
                         fn ($q) => $q->where('status', 'published'),
                     )
