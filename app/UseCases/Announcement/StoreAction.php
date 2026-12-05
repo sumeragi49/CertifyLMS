@@ -16,14 +16,30 @@ final class StoreAction
     {
         $targetCertification = null;
         $targetUser = null;
+        $dispatchedCount = null;
 
         if ($validated['target_type'] === 'certification') {
             $targetCertification = $validated['target_certification_id'] ?? null;
+            $dispatchedCount = User::with('enrollments')
+                             -> whereHas(
+                                    'enrollments',
+                                    fn ($q) => $q->where('certification_id', $validated['target_certification_id']),
+                            )
+                             -> where('role', 'student')
+                             -> get()
+                             -> count();
+
         } elseif ($validated['target_type'] === 'student') {
             $targetUser = $validated['target_user_id'] ?? null;
-        } elseif ($validated['target_type'] === 'all_student') {
+            $dispatchedCount = 1;
+
+        } elseif ($validated['target_type'] === 'all_students') {
             $targetCertification = null;
             $targetUser = null;
+            $dispatchedCount = User::query()
+                            -> where('role', 'student')
+                            -> get()
+                            -> count();
         }
 
         return DB::transaction(fn () => Announcement::create([
@@ -32,7 +48,7 @@ final class StoreAction
             'target_type' => $validated['target_type'],
             'target_certification_id' => $targetCertification,
             'target_user_id' => $targetUser,
-            'dispatched_count' => null,
+            'dispatched_count' => $dispatchedCount,
             'dispatched_at' => now(),
             'dispatcher_id' => $admin->id,
         ]));
