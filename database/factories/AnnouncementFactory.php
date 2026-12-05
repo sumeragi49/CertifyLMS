@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Enums\AnnouncementTargetType;
 use App\Models\Certification;
+use App\Models\Enrollment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -23,7 +24,7 @@ class AnnouncementFactory extends Factory
             'title' => fake()->sentence(1),
             'body' => fake()->sentence(4),
             'target_type' => AnnouncementTargetType::AllStudents->value,
-            'dispatched_count' => 5,
+            'dispatched_count' => 10,
             'dispatched_at' => now(),
             'dispatcher_id' => User::factory()->admin(),
         ];
@@ -33,6 +34,7 @@ class AnnouncementFactory extends Factory
     {
         return $this->state(fn () => [
             'target_type' => AnnouncementTargetType::AllStudents->value,
+            'dispatched_count' => 10,
         ]);
     }
 
@@ -41,6 +43,7 @@ class AnnouncementFactory extends Factory
         return $this->state(fn () => [
             'target_type' => AnnouncementTargetType::Certification->value,
             'target_certification_id' => Certification::factory(),
+            'dispatched_count' => 5,
         ]);
     }
 

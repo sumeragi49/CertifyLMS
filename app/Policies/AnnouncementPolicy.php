@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\Announcement;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -13,7 +14,7 @@ class AnnouncementPolicy
      */
     public function viewAny(User $user): bool
     {
-        //
+        return $user->role === UserRole::Admin;
     }
 
     /**
@@ -29,7 +30,7 @@ class AnnouncementPolicy
      */
     public function create(User $user): bool
     {
-        //
+        return $user->role === UserRole::Admin;
     }
 
     /**

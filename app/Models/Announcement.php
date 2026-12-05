@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
-use Database\Factories\EnrollmentGoalFactory;
+use App\Enums\AnnouncementTargetType;
+use App\Models\User;
+use App\Models\Certification;
+use Database\Factories\AnnouncementFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +31,22 @@ class Announcement extends Model
     ];
 
     protected $casts = [
+        'target_type' => AnnouncementTargetType::class,
         'dispatched_at' => 'datetime',
     ];
+
+    public function targetUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function targetCertification(): BelongsTo
+    {
+        return $this->belongsTo(Certification::class);
+    }
+
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dispatcher_id');
+    }
 }

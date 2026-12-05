@@ -13,7 +13,7 @@ enum AnnouncementTargetType: string
     public function label(): string
     {
         return match ($this) {
-            self::AllStudent => '全受講生',
+            self::AllStudents => '全受講生',
             self::Certification => '資格',
             self::User => '受講生',
         };

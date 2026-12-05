@@ -2,26 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\StoreAnnouncementRequest;
-use App\Http\Requests\UpdateAnnouncementRequest;
+use App\Http\Requests\Announcement\IndexRequest;
+use App\Http\Requests\Announcement\StoreRequest;
 use App\Models\Announcement;
+use App\Models\Certification;
+use App\Models\User;
+use App\UseCases\Announcement\IndexAction;
+use App\UseCases\Announcement\CreateAction;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
 
 class AnnouncementController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(IndexRequest $request, IndexAction $action): View
     {
-        //
+        $this->authorize('viewAny', Announcement::class);
+
+        $validated = $request->validated();
+
+        $result = $action($request->user(), $validated);
+
+        return view('announcement.management.index', [
+            'announcements' => $result['announcements'],
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(CreateAction $action): View
     {
-        //
+        $this->authorize('create', Announcement::class);
+
+        $result = $action();
+
+        return view('announcement.management.create', [
+            'students' => $result['students'],
+            'certifications' => $result['certifications'],
+        ]);
     }
 
     /**
