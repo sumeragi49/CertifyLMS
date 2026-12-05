@@ -25,7 +25,7 @@ return new class extends Migration
                   ->constrained('users')
                   ->restrictOnDelete();
             $table->unsignedInteger('dispatched_count')
-                  ->default(0);
+                  ->nullable();
             $table->timestamp('dispatched_at')
                   ->useCurrent()
                   ->nullable();

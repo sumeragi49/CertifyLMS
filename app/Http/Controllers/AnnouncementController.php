@@ -9,6 +9,7 @@ use App\Models\Certification;
 use App\Models\User;
 use App\UseCases\Announcement\IndexAction;
 use App\UseCases\Announcement\CreateAction;
+use App\UseCases\Announcement\StoreAction;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 
@@ -48,9 +49,13 @@ class AnnouncementController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreAnnouncementRequest $request)
+    public function store(StoreRequest $request, StoreAction $action): RedirectResponse
     {
-        //
+        $announcement = $action($request->user(), $request->validated());
+
+        return redirect()
+            -> route('admin.announcements.show',$announcement)
+            -> with('success', "アナウンスを作成しました。");
     }
 
     /**
