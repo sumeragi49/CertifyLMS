@@ -38,7 +38,7 @@ class AnnouncementFactory extends Factory
         ]);
     }
 
-    public function certification(): static
+    public function certifications(): static
     {
         return $this->state(fn () => [
             'target_type' => AnnouncementTargetType::Certification->value,
