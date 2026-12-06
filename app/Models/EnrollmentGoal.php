@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Enrollment;
 use Database\Factories\EnrollmentGoalFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -31,4 +32,9 @@ class EnrollmentGoal extends Model
         'target_date' => 'date',
         'achieved_at' => 'datetime',
     ];
+
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
+    }
 }

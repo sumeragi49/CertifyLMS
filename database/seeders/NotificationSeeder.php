@@ -49,8 +49,14 @@ class NotificationSeeder extends Seeder
             'type' => 'App\Notifications\ChatMessageNotification',
             'notifiable_type' => 'App\Models\User',
             'notifiable_id' => $student->id,
-            'data' => '{"notification_type":"chat_message_received","title":"チャットの返信","message":"新着のメッセージが届きました。"}',
+            'data' =>json_encode([
+                "notification_type" => "chat_message_received",
+                "title" => "チャットの返信",
+                "message" => "新着のメッセージが届きました。",
+                'url' => route('chat.index'),
+            ], JSON_UNESCAPED_UNICODE),
             'created_at' => now(),
+
         ];
         DB::table('notifications')->insert($param);
 
@@ -59,7 +65,12 @@ class NotificationSeeder extends Seeder
             'type' => 'App\Notifications\QaReplyMessageNotification',
             'notifiable_type' => 'App\Models\User',
             'notifiable_id' => $student->id,
-            'data' => '{"notification_type":"qa_reply_received","title":"質問の返信","message":"質問の返答が届きました。"}',
+            'data' => json_encode([
+                "notification_type" => "qa_reply_received",
+                "title" => "質問の返信",
+                "message" => "質問の返答が届きました。",
+                'url' => route('qa-board.index'),
+            ], JSON_UNESCAPED_UNICODE),
             'read_at' => now(),
             'created_at' => now(),
         ];
@@ -70,7 +81,12 @@ class NotificationSeeder extends Seeder
             'type' => 'App\Notifications\MeetingBookedNotification',
             'notifiable_type' => 'App\Models\User',
             'notifiable_id' => $student->id,
-            'data' => '{"notification_type":"meeting_reserved","title":"面談の確定","message":"面談の予約が確定されました。"}',
+            'data' => json_encode([
+                "notification_type" => "meeting_reserved",
+                "title" => "面談の確定",
+                "message" => "面談の予約が確定されました。",
+                'url' => route('meetings.index'),
+            ], JSON_UNESCAPED_UNICODE),
             'created_at' => now(),
         ];
         DB::table('notifications')->insert($param);
@@ -80,17 +96,12 @@ class NotificationSeeder extends Seeder
             'type' => 'App\Notifications\MeetingBookedNotification',
             'notifiable_type' => 'App\Models\User',
             'notifiable_id' => $student->id,
-            'data' => '{"notification_type":"meeting_canceled","title":"面談のキャンセル","message":"面談がキャンセルされました。"}',
-            'created_at' => now(),
-        ];
-        DB::table('notifications')->insert($param);
-
-    $param = [
-            'id' => Str::ulid(),
-            'type' => 'App\Notifications\MeetingBookedNotification',
-            'notifiable_type' => 'App\Models\User',
-            'notifiable_id' => $coach->id,
-            'data' => '{"notification_type":"meeting_reserved","title":"面談の確定","message":"面談の予約が確定されました。"}',
+            'data' => json_encode([
+                "notification_type" => "meeting_canceled",
+                "title" => "面談のキャンセル",
+                "message" => "面談がキャンセルされました。",
+                'url' => route('meetings.index'),
+            ], JSON_UNESCAPED_UNICODE),
             'created_at' => now(),
         ];
         DB::table('notifications')->insert($param);
@@ -100,7 +111,27 @@ class NotificationSeeder extends Seeder
             'type' => 'App\Notifications\MeetingBookedNotification',
             'notifiable_type' => 'App\Models\User',
             'notifiable_id' => $coach->id,
-            'data' => '{"notification_type":"meeting_canceled","title":"面談のキャンセル","message":"面談がキャンセルされました。"}',
+            'data' => json_encode([
+                "notification_type" => "meeting_reserved",
+                "title" => "面談の確定",
+                "message" => "面談の予約が確定されました。",
+                'url' => route('coach.meetings.index'),
+            ], JSON_UNESCAPED_UNICODE),
+            'created_at' => now(),
+        ];
+        DB::table('notifications')->insert($param);
+
+        $param = [
+            'id' => Str::ulid(),
+            'type' => 'App\Notifications\MeetingBookedNotification',
+            'notifiable_type' => 'App\Models\User',
+            'notifiable_id' => $coach->id,
+            'data' => json_encode([
+                "notification_type" => "meeting_canceled",
+                "title" => "面談のキャンセル",
+                "message" => "面談がキャンセルされました。",
+                'url' => route('coach.meetings.index'),
+            ], JSON_UNESCAPED_UNICODE),
             'created_at' => now(),
         ];
         DB::table('notifications')->insert($param);
@@ -110,7 +141,12 @@ class NotificationSeeder extends Seeder
             'type' => 'App\Notifications\QaThreadNotification',
             'notifiable_type' => 'App\Models\User',
             'notifiable_id' => $coach->id,
-            'data' => '{"notification_type":"completion_approved","title":"問題の解決","message":"質問が解決状態になりました。"}',
+            'data' => json_encode([
+                "notification_type" => "completion_approved",
+                "title" => "問題の解決",
+                "message" => "質問が解決状態になりました。",
+                'url' => route('qa-board.index'),
+            ], JSON_UNESCAPED_UNICODE),
             'created_at' => now(),
         ];
         DB::table('notifications')->insert($param);
@@ -131,7 +167,7 @@ class NotificationSeeder extends Seeder
                     'notifiable_id' => $targetStudent->id,
                     'data' => [
                         'notification_type' => 'admin_announcement','title' => 'メンテナンスのお知らせ',
-                        'message' => '~月~日01:00から~月~日06:00までメンテナンスのため本アプリケーションが使えません。'
+                        'message' => '~月~日01:00から~月~日06:00までメンテナンスのため本アプリケーションが使えません。',
                     ],
                 ])
                 ->create();
@@ -167,7 +203,7 @@ class NotificationSeeder extends Seeder
                 'data' => [
                     'notification_type' => 'admin_announcement',
                     'title' => '試験合格の通知',
-                    'message' => '受講していた資格の取得おめでとうございます。現在受講中の資格の取得も頑張ってください。'
+                    'message' => '受講していた資格の取得おめでとうございます。現在受講中の資格の取得も頑張ってください。',
                 ],
             ])
             ->create();

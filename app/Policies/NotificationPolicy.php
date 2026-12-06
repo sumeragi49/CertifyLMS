@@ -13,6 +13,11 @@ class NotificationPolicy
         return true;
     }
 
+    public function view(User $user, InfoNotification $notification): bool
+    {
+        return $user->id === $notification->notifiable_id;
+    }
+
     public function read(User $user, InfoNotification $notification): bool
     {
         return $user->id === $notification->notifiable_id;

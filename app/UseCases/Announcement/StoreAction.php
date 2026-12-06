@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\UseCases\Announcement;
 
+use App\Events\AnnouncementMessageSent;
 use App\Enums\AnnouncementTargetType;
 use App\Models\User;
 use App\Models\Announcement;
@@ -42,15 +43,23 @@ final class StoreAction
                             -> count();
         }
 
-        return DB::transaction(fn () => Announcement::create([
-            'title' => $validated['title'],
-            'body' => $validated['body'],
-            'target_type' => $validated['target_type'],
-            'target_certification_id' => $targetCertification,
-            'target_user_id' => $targetUser,
-            'dispatched_count' => $dispatchedCount,
-            'dispatched_at' => now(),
-            'dispatcher_id' => $admin->id,
-        ]));
+        return DB::transaction(function () use ($validated, $targetCertification, $targetUser, $dispatchedCount, $admin) {
+            $announcement = Announcement::create([
+                'title' => $validated['title'],
+                'body' => $validated['body'],
+                'target_type' => $validated['target_type'],
+                'target_certification_id' => $targetCertification,
+                'target_user_id' => $targetUser,
+                'dispatched_count' => $dispatchedCount,
+                'dispatched_at' => now(),
+                'dispatcher_id' => $admin->id,
+            ]);
+
+            DB::afterCommit(function () use ($announcement): void {
+                event(new AnnouncementMessageSent($announcement));
+            });
+
+            return $announcement;
+        });
     }
 }

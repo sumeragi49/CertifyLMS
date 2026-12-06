@@ -32,6 +32,15 @@ class NotificationController extends Controller
         ]);
     }
 
+    public function show(InfoNotification $notification): View
+    {
+        $this->authorize('view', $notification);
+
+        return view('notifications.show', [
+            'notification' => $notification,
+        ]);
+    }
+
     public function read(User $user, InfoNotification $notification, ReadAction $action): RedirectResponse
     {
         $this->authorize('read', $notification);
@@ -39,11 +48,10 @@ class NotificationController extends Controller
         try{
             $action($notification);
 
-            return redirect($notification->data['url'] ?? route('notifications.index'))
+            return redirect($notification->data['url'] ?? route('notifications.show', $notification->id))
             -> with('success', "一つの通知を既読状態にしました。");
         } catch (\Exception $e) {
-            return redirect()
-            -> route('notifications.index')
+            return redirect($notification->data['url'] ?? route('notifications.show', $notification->id))
             -> with('error', "この通知はすでに既読になっています。");
         }
     }
