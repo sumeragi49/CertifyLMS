@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\OnboardingController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\BrowseController;
 use App\Http\Controllers\CertificationCatalogController;
 use App\Http\Controllers\CertificationCategoryController;
@@ -276,6 +277,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/admin/plans/{plan}/publish', [PlanController::class, 'publish'])->name('admin.plans.publish');
     Route::post('/admin/plans/{plan}/archive', [PlanController::class, 'archive'])->name('admin.plans.archive');
     Route::post('/admin/plans/{plan}/unarchive', [PlanController::class, 'unarchive'])->name('admin.plans.unarchive');
+
+    //アナウンスの一覧,作成,詳細の操作
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('admin.announcements.index');
+    Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('admin.announcements.create');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('admin.announcements.store');
+    Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('admin.announcements.show');
 });
 
 // ============================================================
@@ -575,9 +582,11 @@ Route::middleware(['auth', 'role:student,coach', 'active-learning'])->group(func
 // ============================================================
 // 受講生・コーチ共有 — 通知機能(一覧、既読、まとめて既読)
 // ============================================================
-Route::middleware(['auth', 'role:student,coach', 'active-learning'])->group(function () {
+Route::middleware(['auth', 'role:student,coach,admin', 'active-learning'])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])
         ->name('notifications.index');
+    Route::get('/notifications/{notification}', [NotificationController::class, 'show'])
+        ->name('notifications.show');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])
         ->name('notifications.markAsRead');
     Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])

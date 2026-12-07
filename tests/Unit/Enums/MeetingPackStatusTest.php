@@ -3,7 +3,7 @@
 namespace Tests\Unit\Enums;
 
 use App\Enums\MeetingPackStatus;
-use PHPUnit\Framework\TestCase;
+use Tests\TestCase;
 
 class MeetingPackStatusTest extends TestCase
 {

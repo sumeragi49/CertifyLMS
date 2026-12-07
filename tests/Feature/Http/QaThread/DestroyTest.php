@@ -13,6 +13,8 @@ class DestroyTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     public function test_student_can_delete_qa_thread(): void
     {
         $qaThread = QaThread::factory()->createCertificate()->create();

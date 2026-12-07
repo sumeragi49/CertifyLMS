@@ -13,6 +13,8 @@ class CreateTest extends TestCase
     /**
      * A basic feature test example.
      */
+    use RefreshDatabase;
+
     public function test_student_can_view_qa_thread_create(): void
     {
         $student = User::factory()->student()->create();

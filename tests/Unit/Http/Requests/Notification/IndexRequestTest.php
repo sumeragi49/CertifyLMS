@@ -11,6 +11,8 @@ use Tests\TestCase;
 
 class IndexRequestTest extends TestCase
 {
+    use RefreshDatabase;
+
     public function test_validation_student_passes_with_all_notifications(): void
     {
         $student = User::factory()->student()->create();
@@ -35,7 +37,7 @@ class IndexRequestTest extends TestCase
 
         $response = $this->actingAs($admin)->get(route('notifications.index'));
 
-        $response->assertForbidden();
+        $response->assertSuccessful();
     }
 
     #[DataProvider('invalidFilterPayloads')]
