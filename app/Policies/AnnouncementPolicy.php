@@ -32,36 +32,4 @@ class AnnouncementPolicy
     {
         return $user->role === UserRole::Admin;
     }
-
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, Announcement $announcement): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, Announcement $announcement): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, Announcement $announcement): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Announcement $announcement): bool
-    {
-        //
-    }
 }
