@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Commands;
 
-use App\Models\User;
 use App\Models\Meeting;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -32,7 +33,7 @@ class SendMeetingRemindersTest extends TestCase
             ->assertExitCode(0)
             ->expectsOutputToContain('1時間前判定:');
 
-        $this->assertSame('2026-12-01 00:00:00', $meeting->fresh()->notification_eve_at->format("Y-m-d H:i:s"));
+        $this->assertSame('2026-12-01 00:00:00', $meeting->fresh()->notification_eve_at->format('Y-m-d H:i:s'));
 
         $this->travelBack();
     }
@@ -52,7 +53,7 @@ class SendMeetingRemindersTest extends TestCase
             ->assertExitCode(0)
             ->expectsOutputToContain('前日判定:');
 
-        $this->assertSame('2026-12-01 00:00:00', $meeting->fresh()->notification_one_hour_before_at->format("Y-m-d H:i:s"));
+        $this->assertSame('2026-12-01 00:00:00', $meeting->fresh()->notification_one_hour_before_at->format('Y-m-d H:i:s'));
 
         $this->travelBack();
     }

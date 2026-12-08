@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Enums\QaThreadStatus;
@@ -10,7 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\QaThread>
+ * @extends Factory<QaThread>
  */
 class QaThreadFactory extends Factory
 {
@@ -24,7 +26,7 @@ class QaThreadFactory extends Factory
         return [
             'user_id' => User::factory()->student(),
             'certification_id' => Certification::factory()
-                               -> published(),
+                ->published(),
             'title' => fake()->sentence(1),
             'body' => fake()->sentence(4),
             'status' => QaThreadStatus::Unresolved->value,

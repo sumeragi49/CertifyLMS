@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Http\Requests\MeetingPack;
 
-use App\Enums\MeetingPackStatus;
-use App\Models\User;
 use App\Models\MeetingPack;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class UpdateRequestTest extends TestCase
@@ -61,7 +61,7 @@ class UpdateRequestTest extends TestCase
         $coach = User::factory()->coach()->create();
         $plan = MeetingPack::factory()->create();
 
-        $response = $this->actingAs($coach)->patchJson(route('admin.meeting-packs.update',$plan), [
+        $response = $this->actingAs($coach)->patchJson(route('admin.meeting-packs.update', $plan), [
             'name' => 'Sample',
         ]);
 

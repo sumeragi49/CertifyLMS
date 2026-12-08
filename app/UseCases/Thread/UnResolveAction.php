@@ -14,7 +14,7 @@ final class UnResolveAction
     {
         return DB::transaction(function () use ($thread) {
             $thread->update([
-            'status' => QaThreadStatus::Unresolved->value,
+                'status' => QaThreadStatus::Unresolved->value,
             ]);
 
             return $thread->fresh();

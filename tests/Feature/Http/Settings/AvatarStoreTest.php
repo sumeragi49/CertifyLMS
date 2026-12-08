@@ -1,14 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\Settings;
 
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\File;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class AvatarStoreTest extends TestCase
@@ -19,7 +19,7 @@ class AvatarStoreTest extends TestCase
     {
         Storage::fake('public');
 
-        carbon::setTestNow('2026-12-02 12:00:00');
+        Carbon::setTestNow('2026-12-02 12:00:00');
 
         $user = User::factory()->create();
 

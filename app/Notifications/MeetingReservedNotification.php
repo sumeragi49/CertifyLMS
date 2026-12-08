@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Notifications;
 
-use App\Enums\UserRole;
-use App\Models\User;
 use App\Models\Meeting;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -20,7 +19,7 @@ class MeetingReservedNotification extends Notification
      */
     public function __construct(
         private Meeting $meeting
-    ){
+    ) {
         $this->id = (string) Str::ulid();
     }
 
@@ -50,10 +49,10 @@ class MeetingReservedNotification extends Notification
         }
 
         return (new MailMessage)
-                    ->greeting('こんにちは！')
-                    ->line('面談の予約が確定しました。')
-                    ->action('面談予約の確認', $url)
-                    ->line('ご確認ください。');
+            ->greeting('こんにちは！')
+            ->line('面談の予約が確定しました。')
+            ->action('面談予約の確認', $url)
+            ->line('ご確認ください。');
     }
 
     /**

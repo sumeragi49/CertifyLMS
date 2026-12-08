@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\EnrollmentNote;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class UpdateTest extends TestCase
@@ -29,7 +28,7 @@ class UpdateTest extends TestCase
             'body' => 'いい調子です。このまま頑張りましょう。',
         ];
 
-        $response = $this->actingAs($coach)->patch(route('enrollment-notes.update', $note),$updateNote);
+        $response = $this->actingAs($coach)->patch(route('enrollment-notes.update', $note), $updateNote);
 
         $response->assertRedirect(route('enrollments.show', $enrollment));
 
@@ -55,7 +54,7 @@ class UpdateTest extends TestCase
             'body' => 'いい調子です。このまま頑張りましょう。',
         ];
 
-        $response = $this->actingAs($admin)->patch(route('enrollment-notes.update', $note),$updateNote);
+        $response = $this->actingAs($admin)->patch(route('enrollment-notes.update', $note), $updateNote);
 
         $response->assertRedirect(route('enrollments.show', $enrollment));
 

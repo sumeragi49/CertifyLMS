@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -17,21 +19,21 @@ return new class extends Migration
             $table->text('body', 5000);
             $table->string('target_type', 100);
             $table->foreignUlid('target_certification_id')
-                  ->nullable()
-                  ->constrained('certifications')
-                  ->restrictOnDelete();
+                ->nullable()
+                ->constrained('certifications')
+                ->restrictOnDelete();
             $table->foreignUlid('target_user_id')
-                  ->nullable()
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->nullable()
+                ->constrained('users')
+                ->restrictOnDelete();
             $table->unsignedInteger('dispatched_count')
-                  ->nullable();
+                ->nullable();
             $table->timestamp('dispatched_at')
-                  ->useCurrent()
-                  ->nullable();
+                ->useCurrent()
+                ->nullable();
             $table->foreignUlid('dispatcher_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->constrained('users')
+                ->restrictOnDelete();
             $table->timestamps();
         });
     }

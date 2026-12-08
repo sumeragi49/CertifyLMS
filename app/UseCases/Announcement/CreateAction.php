@@ -19,12 +19,12 @@ final class CreateAction
     public function __invoke(): array
     {
         $students = User::query()
-                 -> where('role', 'student')
-                 -> get();
+            ->where('role', 'student')
+            ->get();
 
         $certifications = Certification::query()
-                       -> where('status', 'published')
-                       -> get();
+            ->where('status', 'published')
+            ->get();
 
         return [
             'students' => $students,

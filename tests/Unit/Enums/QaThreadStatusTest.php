@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Enums;
 
 use App\Enums\QaThreadStatus;
@@ -15,7 +17,7 @@ class QaThreadStatusTest extends TestCase
         $values = array_map(fn (QaThreadStatus $s) => $s->value, QaThreadStatus::cases());
 
         $this->assertEqualsCanonicalizing(
-            ['resolved','unresolved'],
+            ['resolved', 'unresolved'],
             $values,
         );
     }

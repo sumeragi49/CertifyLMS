@@ -1,26 +1,27 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Settings;
 
-use App\Models\User;
-use App\Http\Requests\Profile\UpdateRequest;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Profile\UpdateRequest;
 use App\UseCases\Profile\EditAction;
 use App\UseCases\Profile\UpdateAction;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
 
 class ProfileController extends Controller
 {
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(request $request, EditAction $action): View
+    public function edit(Request $request, EditAction $action): View
     {
         $user = auth()->user();
 
-        $data = $action($user,$request->query());
+        $data = $action($user, $request->query());
 
         return view('settings.profile', [
             'user' => $user,
@@ -36,7 +37,7 @@ class ProfileController extends Controller
     {
         $user = auth()->user();
 
-        $action($user,$request->validated());
+        $action($user, $request->validated());
 
         return redirect()
             ->route('settings.profile.edit')

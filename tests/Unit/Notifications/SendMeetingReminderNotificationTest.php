@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Notifications;
 
-use App\Models\User;
 use App\Models\Meeting;
+use App\Models\User;
 use App\Notifications\SendMeetingReminderNotification;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
 use Tests\TestCase;
@@ -46,9 +47,9 @@ class SendMeetingReminderNotificationTest extends TestCase
         ]);
         $window = 'eve';
 
-        $student -> notify(new SendMeetingReminderNotification($meeting, $window));
+        $student->notify(new SendMeetingReminderNotification($meeting, $window));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $student->id,
             'type' => 'App\Notifications\SendMeetingReminderNotification',
         ]);
@@ -83,9 +84,9 @@ class SendMeetingReminderNotificationTest extends TestCase
         ]);
         $window = 'eve';
 
-        $coach -> notify(new SendMeetingReminderNotification($meeting, $window));
+        $coach->notify(new SendMeetingReminderNotification($meeting, $window));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $coach->id,
             'type' => 'App\Notifications\SendMeetingReminderNotification',
         ]);
@@ -120,9 +121,9 @@ class SendMeetingReminderNotificationTest extends TestCase
         ]);
         $window = 'one_hour_before';
 
-        $student -> notify(new SendMeetingReminderNotification($meeting, $window));
+        $student->notify(new SendMeetingReminderNotification($meeting, $window));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $student->id,
             'type' => 'App\Notifications\SendMeetingReminderNotification',
         ]);
@@ -157,9 +158,9 @@ class SendMeetingReminderNotificationTest extends TestCase
         ]);
         $window = 'one_hour_before';
 
-        $coach -> notify(new SendMeetingReminderNotification($meeting, $window));
+        $coach->notify(new SendMeetingReminderNotification($meeting, $window));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $coach->id,
             'type' => 'App\Notifications\SendMeetingReminderNotification',
         ]);

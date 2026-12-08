@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,11 +16,11 @@ return new class extends Migration
         Schema::create('enrollment_notes', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('author_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->constrained('users')
+                ->restrictOnDelete();
             $table->foreignUlid('enrollment_id')
-                  ->constrained('enrollments')
-                  ->cascadeOnDelete();
+                ->constrained('enrollments')
+                ->cascadeOnDelete();
             $table->text('body', 2000);
             $table->timestamps();
         });

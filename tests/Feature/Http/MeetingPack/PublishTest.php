@@ -7,7 +7,6 @@ namespace Tests\Feature\Http\MeetingPack;
 use App\Models\MeetingPack;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class PublishTest extends TestCase
@@ -23,7 +22,7 @@ class PublishTest extends TestCase
 
         $response->assertRedirect(route('admin.meeting-packs.show', $plan));
         $this->assertSame('published', $plan->fresh()->status->value);
-        $this->assertDatabaseHas('meeting_packs',[
+        $this->assertDatabaseHas('meeting_packs', [
             'status' => 'published',
         ]);
     }
@@ -35,7 +34,7 @@ class PublishTest extends TestCase
 
         $response = $this->actingAs($admin)->postJson(route('admin.meeting-packs.publish', $plan));
 
-        $this->assertDatabaseMissing('meeting_packs',[
+        $this->assertDatabaseMissing('meeting_packs', [
             'status' => 'published',
         ]);
     }

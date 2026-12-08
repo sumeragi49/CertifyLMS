@@ -1,13 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Policies;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
+use App\Models\User;
 use App\Policies\EnrollmentNotePolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class EnrollmentNotePolicyTest extends TestCase

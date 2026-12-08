@@ -4,20 +4,20 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Events\AnnouncementMessageSent;
 use App\Events\CertificationCoachAttached;
 use App\Events\CertificationCoachDetached;
 use App\Events\ChatMessageSent;
-use App\Events\QaReplyReserved;
-use App\Events\MeetingReserved;
 use App\Events\MeetingCancelReserved;
-use App\Events\AnnouncementMessageSent;
+use App\Events\MeetingReserved;
+use App\Events\QaReplyReserved;
+use App\Listeners\SendAnnouncementStoreNotification;
+use App\Listeners\SendChatNotification;
+use App\Listeners\SendMeetingCancelNotification;
+use App\Listeners\SendMeetingNotification;
+use App\Listeners\SendQaReplyNotification;
 use App\Listeners\SyncChatMembersOnCoachAssignmentChanged;
 use App\Listeners\UpdateLastLoginAt;
-use App\Listeners\SendChatNotification;
-use App\Listeners\SendQaReplyNotification;
-use App\Listeners\SendMeetingNotification;
-use App\Listeners\SendMeetingCancelNotification;
-use App\Listeners\SendAnnouncementStoreNotification;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
@@ -58,7 +58,7 @@ class EventServiceProvider extends ServiceProvider
         ],
         AnnouncementMessageSent::class => [
             SendAnnouncementStoreNotification::class,
-        ]
+        ],
     ];
 
     /**

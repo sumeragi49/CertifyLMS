@@ -1,31 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Enums\UserRole;
-use App\Enums\MeetingPackStatus;
-use App\Models\MeetingPack;
 use App\Http\Requests\MeetingPack\IndexRequest;
 use App\Http\Requests\MeetingPack\StoreRequest;
 use App\Http\Requests\MeetingPack\UpdateRequest;
-use App\UseCases\MeetingPack\IndexAction;
-use App\UseCases\MeetingPack\StoreAction;
-use App\UseCases\MeetingPack\ShowAction;
-use App\UseCases\MeetingPack\UpdateAction;
-use App\UseCases\MeetingPack\DestroyAction;
-use App\UseCases\MeetingPack\PublishAction;
+use App\Models\MeetingPack;
 use App\UseCases\MeetingPack\ArchiveAction;
+use App\UseCases\MeetingPack\DestroyAction;
+use App\UseCases\MeetingPack\IndexAction;
+use App\UseCases\MeetingPack\PublishAction;
+use App\UseCases\MeetingPack\StoreAction;
 use App\UseCases\MeetingPack\UnarchiveAction;
-use Illuminate\View\View;
+use App\UseCases\MeetingPack\UpdateAction;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class MeetingPackController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index(IndexRequest $request,IndexAction $action): View
+    public function index(IndexRequest $request, IndexAction $action): View
     {
         $this->authorize('viewAny', MeetingPack::class);
 
@@ -91,7 +89,7 @@ class MeetingPackController extends Controller
      */
     public function update(MeetingPack $plan, UpdateRequest $request, UpdateAction $action): RedirectResponse
     {
-        $action($plan,$request->validated());
+        $action($plan, $request->validated());
 
         return redirect()
             ->route('admin.meeting-packs.show', $plan)

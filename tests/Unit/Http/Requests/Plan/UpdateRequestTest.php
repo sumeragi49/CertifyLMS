@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Http\Requests\Plan;
 
-use App\Enums\PlanStatus;
-use App\Models\User;
 use App\Models\Plan;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -59,7 +58,7 @@ class UpdateRequestTest extends TestCase
         $coach = User::factory()->coach()->create();
         $plan = Plan::factory()->create();
 
-        $response = $this->actingAs($coach)->putJson(route('admin.plans.update',$plan), [
+        $response = $this->actingAs($coach)->putJson(route('admin.plans.update', $plan), [
             'name' => 'Sample',
         ]);
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Listeners;
 
 use App\Events\ChatMessageSent;
@@ -39,7 +41,7 @@ class SendChatNotificationTest extends TestCase
             'sender_user_id' => $sender->id,
         ]);
 
-        $listener = new SendChatNotification();
+        $listener = new SendChatNotification;
         $listener->handle(new ChatMessageSent($message));
 
         Notification::assertSentTo(

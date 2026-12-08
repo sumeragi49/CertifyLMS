@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Listeners;
 
 use App\Events\ChatMessageSent;
@@ -24,13 +26,13 @@ class SendChatNotification
         $user = $event->message->sender;
 
         $recipients = User::query()
-                  -> with('chatMembers')
-                  -> whereHas('chatMembers',
-                         fn ($q) => $q->where('chat_room_id', $event->message->chat_room_id)
-                         ->where('user_id', '!=', $event->message->sender->id,)
-                  )
-                  -> get();
-                
+            ->with('chatMembers')
+            ->whereHas('chatMembers',
+                fn ($q) => $q->where('chat_room_id', $event->message->chat_room_id)
+                    ->where('user_id', '!=', $event->message->sender->id)
+            )
+            ->get();
+
         foreach ($recipients as $recipient) {
             $recipient->notify(new ChatMessageNotification($event->message));
         }

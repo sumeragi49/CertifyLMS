@@ -1,13 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Http\Requests\EnrollmentNote;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class UpdateRequestTest extends TestCase
@@ -32,7 +33,7 @@ class UpdateRequestTest extends TestCase
         $response->assertSessionDoesntHaveErrors();
         $response->assertStatus(302);
         $this->assertDatabaseHas('enrollment_notes', [
-            'body' => 'いい調子です。このまま頑張りましょう。'
+            'body' => 'いい調子です。このまま頑張りましょう。',
         ]);
     }
 

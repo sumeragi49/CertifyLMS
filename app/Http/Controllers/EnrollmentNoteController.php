@@ -8,11 +8,11 @@ use App\Http\Requests\EnrollmentNote\StoreRequest;
 use App\Http\Requests\EnrollmentNote\UpdateRequest;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
+use App\UseCases\EnrollmentNote\DestroyAction;
 use App\UseCases\EnrollmentNote\StoreAction;
 use App\UseCases\EnrollmentNote\UpdateAction;
-use App\UseCases\EnrollmentNote\DestroyAction;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class EnrollmentNoteController extends Controller
 {
@@ -21,11 +21,11 @@ class EnrollmentNoteController extends Controller
      */
     public function store(StoreRequest $request, Enrollment $enrollment, StoreAction $action): RedirectResponse
     {
-        $note = $action($request->user(),$request->validated(),$enrollment);
+        $note = $action($request->user(), $request->validated(), $enrollment);
 
         return redirect()
             ->route('enrollments.show', $note['enrollment_id'])
-            ->with('success', "新規のコーチメモを作成しました。");
+            ->with('success', '新規のコーチメモを作成しました。');
     }
 
     /**
@@ -49,7 +49,7 @@ class EnrollmentNoteController extends Controller
 
         return redirect()
             ->route('enrollments.show', $note['enrollment_id'])
-            ->with('success', "コーチメモを更新しました。");
+            ->with('success', 'コーチメモを更新しました。');
     }
 
     /**
@@ -63,6 +63,6 @@ class EnrollmentNoteController extends Controller
 
         return redirect()
             ->route('enrollments.show', $note['enrollment_id'])
-            ->with('success', "コーチメモを削除しました。");
+            ->with('success', 'コーチメモを削除しました。');
     }
 }

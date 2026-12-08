@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class ProfileEditTest extends TestCase
@@ -50,7 +51,7 @@ class ProfileEditTest extends TestCase
         $response = $this->actingAs($user)->get(route('settings.profile.edit', ['tab' => 'password']));
 
         $response->assertOk();
-        $response->assertSee("パスワードを変更する");
+        $response->assertSee('パスワードを変更する');
         $response->assertDontSee($user->email);
     }
 }

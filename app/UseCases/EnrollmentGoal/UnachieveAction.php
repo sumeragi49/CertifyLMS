@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace App\UseCases\EnrollmentGoal;
 
 use App\Models\EnrollmentGoal;
-use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 final class UnachieveAction

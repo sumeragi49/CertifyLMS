@@ -1,16 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Notification\IndexRequest;
-use App\Models\User;
 use App\Models\InfoNotification;
+use App\Models\User;
 use App\UseCases\Notification\IndexAction;
 use App\UseCases\Notification\ReadAction;
 use App\UseCases\Notification\ReadAllAction;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class NotificationController extends Controller
 {
@@ -45,14 +46,14 @@ class NotificationController extends Controller
     {
         $this->authorize('read', $notification);
 
-        try{
+        try {
             $action($notification);
 
             return redirect($notification->data['url'] ?? route('notifications.show', $notification->id))
-            -> with('success', "一つの通知を既読状態にしました。");
+                ->with('success', '一つの通知を既読状態にしました。');
         } catch (\Exception $e) {
             return redirect($notification->data['url'] ?? route('notifications.show', $notification->id))
-            -> with('error', "この通知はすでに既読になっています。");
+                ->with('error', 'この通知はすでに既読になっています。');
         }
     }
 
@@ -63,7 +64,7 @@ class NotificationController extends Controller
         $action($notifications);
 
         return redirect()
-            -> route('notifications.index')
-            -> with('success', "未読の全ての通知を既読状態にしました。");
+            ->route('notifications.index')
+            ->with('success', '未読の全ての通知を既読状態にしました。');
     }
 }

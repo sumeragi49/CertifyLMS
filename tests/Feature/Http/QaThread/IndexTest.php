@@ -1,13 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\QaThread;
 
-use App\Models\User;
 use App\Models\QaThread;
-use App\Models\Certification;
-use App\Models\Certificate;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class IndexTest extends TestCase
@@ -53,10 +52,10 @@ class IndexTest extends TestCase
     public function test_keyword_filter_matches_body_only(): void
     {
         $qaThread1 = QaThread::factory()->createCertificate()->create([
-            'body' => '試験本番について'
+            'body' => '試験本番について',
         ]);
         $qaThread2 = QaThread::factory()->createCertificate()->create([
-            'body' => '教材の不備について'
+            'body' => '教材の不備について',
         ]);
 
         $student = $qaThread1->user;
@@ -81,7 +80,7 @@ class IndexTest extends TestCase
             'status' => 'unresolved',
         ]);
         $qaThread2 = QaThread::factory()->createCertificate()->create([
-            'title'=> '教材の不備について',
+            'title' => '教材の不備について',
             'status' => 'resolved',
         ]);
 
@@ -101,7 +100,7 @@ class IndexTest extends TestCase
             'status' => 'unresolved',
         ]);
         $qaThread2 = QaThread::factory()->createCertificate()->create([
-            'title'=> '教材の不備について',
+            'title' => '教材の不備について',
             'status' => 'resolved',
         ]);
 

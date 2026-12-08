@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Events;
 
-use App\Models\QaReply;
 use App\Events\QaReplyReserved;
+use App\Models\QaReply;
 use Illuminate\Broadcasting\PrivateChannel;
 use Tests\TestCase;
 
@@ -20,7 +22,7 @@ class QaReplyReservedTest extends TestCase
 
         // Assert
         $this->assertInstanceOf(PrivateChannel::class, $channel);
-        $this->assertSame("private-qa-thread.index", $channel->name, 'Reply 単位の Private Channel (private- prefix 付与) に送るはず');
+        $this->assertSame('private-qa-thread.index', $channel->name, 'Reply 単位の Private Channel (private- prefix 付与) に送るはず');
     }
 
     public function test_broadcast_as_returns_event_alias_reply(): void

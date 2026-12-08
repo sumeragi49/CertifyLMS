@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\UseCases\Plan;
 
-use App\Enums\PlanStatus;
-use App\Models\User;
 use App\Models\Plan;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 final class IndexAction
@@ -20,15 +19,15 @@ final class IndexAction
         $status = $filters['status'] ?? null;
 
         $plans = Plan::query()
-               ->with('users','userPlanLogs')
-               ->withCount('users')
-               ->when(
-                        $status ?? null,
-                        fn ($q, string $status) => $q->where('status', $status),
-                    )
-               ->keyword($keyword)
-               ->ordered()
-               ->paginate(10);
+            ->with('users', 'userPlanLogs')
+            ->withCount('users')
+            ->when(
+                $status ?? null,
+                fn ($q, string $status) => $q->where('status', $status),
+            )
+            ->keyword($keyword)
+            ->ordered()
+            ->paginate(10);
 
         $selectStatus = [
             'draft' => '下書き',

@@ -12,8 +12,7 @@ final class UpdateAction
     public function __invoke(
         EnrollmentNote $note,
         array $validated
-    ): EnrollmentNote
-    {
+    ): EnrollmentNote {
         return DB::transaction(function () use ($note, $validated) {
             $note->update($validated);
 

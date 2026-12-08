@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,11 +16,11 @@ return new class extends Migration
         Schema::create('qa_threads', function (Blueprint $table) {
             $table->ulid('id')->primary();
             $table->foreignUlid('user_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->constrained('users')
+                ->restrictOnDelete();
             $table->foreignUlid('certification_id')
-                  ->constrained('certifications')
-                  ->restrictOnDelete();
+                ->constrained('certifications')
+                ->restrictOnDelete();
             $table->string('title', 200);
             $table->text('body');
             $table->string('status', 20)->default('unresolved');

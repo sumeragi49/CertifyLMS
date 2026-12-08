@@ -18,7 +18,7 @@ final class CreateAction
     public function __invoke(Certification $certifications): Collection
     {
         return $certifications->with('certificates')
-                       -> where('status', 'published')
-                       -> get();
+            ->where('status', 'published')
+            ->get();
     }
 }

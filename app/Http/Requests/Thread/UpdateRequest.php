@@ -1,8 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Requests\Thread;
 
 use App\Models\QaThread;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateRequest extends FormRequest
@@ -15,13 +18,13 @@ class UpdateRequest extends FormRequest
         $thread = $this->route('thread');
 
         return $thread instanceof QaThread
-            && ($this->user()?->can('update', $thread)?? false);
+            && ($this->user()?->can('update', $thread) ?? false);
     }
 
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {

@@ -2,8 +2,8 @@
 
 declare(strict_types=1);
 
-use App\Http\Controllers\Auth\OnboardingController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\Auth\OnboardingController;
 use App\Http\Controllers\BrowseController;
 use App\Http\Controllers\CertificationCatalogController;
 use App\Http\Controllers\CertificationCategoryController;
@@ -45,10 +45,10 @@ use App\Http\Controllers\SectionQuestionController;
 use App\Http\Controllers\SectionQuizController;
 use App\Http\Controllers\SectionQuizResultController;
 use App\Http\Controllers\Settings\AvailabilityController as SettingsAvailabilityController;
-use App\Http\Controllers\Settings\SettingsDefaultEnrollmentController;
-use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\AvatarController;
 use App\Http\Controllers\Settings\PasswordController;
+use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\SettingsDefaultEnrollmentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WeakDrillController;
 use App\Http\Controllers\WeakDrillResultController;
@@ -85,7 +85,7 @@ Route::middleware('auth')->group(function () {
         ->withTrashed()
         ->name('enrollments.show');
 
-    //プロフィール画面への遷移,プロフィールの編集,アバター画像の保存と削除,パスワードの編集
+    // プロフィール画面への遷移,プロフィールの編集,アバター画像の保存と削除,パスワードの編集
     Route::get('/settings/profile', [ProfileController::class, 'edit'])->name('settings.profile.edit');
     Route::patch('/settings/profile', [ProfileController::class, 'update'])->name('settings.profile.update');
     Route::post('/settings/avatar', [AvatarController::class, 'store'])->name('settings.avatar.store');
@@ -118,7 +118,7 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
     Route::post('enrollments/{enrollment}/receive-certificate', [ReceiveCertificateController::class, 'store'])
         ->name('enrollments.receiveCertificate');
 
-    //thread (スレッド作成 / 更新 / 削除 / 解決遷移)
+    // thread (スレッド作成 / 更新 / 削除 / 解決遷移)
     Route::get('qa-thread/create', [QaThreadController::class, 'create'])
         ->name('qa-board.create');
     Route::post('qa-board', [QaThreadController::class, 'store'])
@@ -134,7 +134,7 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
     Route::post('qa-board/{thread}/unresolve', [QaThreadController::class, 'unResolve'])
         ->name('qa-board.unresolve');
 
-    //資格の学習目標(作成,更新,削除,read_atの更新,削除)
+    // 資格の学習目標(作成,更新,削除,read_atの更新,削除)
     Route::post('/enrollments/{enrollment}/goals', [EnrollmentGoalController::class, 'store'])
         ->name('enrollments.goals.store');
     Route::get('/enrollment-goals/{goal}/edit', [EnrollmentGoalController::class, 'edit'])
@@ -254,7 +254,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::delete('qa-board/{thread}/replies/{reply}', [QaThreadReplyController::class, 'destroy'])
         ->name('admin.qa-board.replies.destroy');
 
-    //面談パックのマスタ管理
+    // 面談パックのマスタ管理
     Route::get('meeting-packs', [MeetingPackController::class, 'index'])->name('admin.meeting-packs.index');
     Route::get('meeting-packs/create', [MeetingPackController::class, 'create'])->name('admin.meeting-packs.create');
     Route::post('/admin/meeting-packs', [MeetingPackController::class, 'store'])->name('admin.meeting-packs.store');
@@ -266,7 +266,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/admin/meeting-packs/{plan}/archive', [MeetingPackController::class, 'archive'])->name('admin.meeting-packs.archive');
     Route::post('/admin/meeting-packs/{plan}/unarchive', [MeetingPackController::class, 'unarchive'])->name('admin.meeting-packs.unarchive');
 
-    //プランのマスタ管理
+    // プランのマスタ管理
     Route::get('/admin/plans', [PlanController::class, 'index'])->name('admin.plans.index');
     Route::get('/admin/plans/create', [PlanController::class, 'create'])->name('admin.plans.create');
     Route::post('/admin/plans', [PlanController::class, 'store'])->name('admin.plans.store');
@@ -278,7 +278,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/admin/plans/{plan}/archive', [PlanController::class, 'archive'])->name('admin.plans.archive');
     Route::post('/admin/plans/{plan}/unarchive', [PlanController::class, 'unarchive'])->name('admin.plans.unarchive');
 
-    //アナウンスの一覧,作成,詳細の操作
+    // アナウンスの一覧,作成,詳細の操作
     Route::get('/announcements', [AnnouncementController::class, 'index'])->name('admin.announcements.index');
     Route::get('/announcements/create', [AnnouncementController::class, 'create'])->name('admin.announcements.create');
     Route::post('/announcements', [AnnouncementController::class, 'store'])->name('admin.announcements.store');
@@ -562,13 +562,13 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->prefix('meeting-
 // 受講生・コーチ共有 — thread (スレッド一覧 / 詳細),reply(作成 / 更新 / 削除)
 // ============================================================
 Route::middleware(['auth', 'role:student,coach', 'active-learning'])->group(function () {
-    //thread (スレッド一覧 / 詳細)
+    // thread (スレッド一覧 / 詳細)
     Route::get('qa-board', [QaThreadController::class, 'index'])
         ->name('qa-board.index');
     Route::get('qa-board/{thread}', [QaThreadController::class, 'show'])
         ->name('qa-board.show');
 
-    //reply(作成 / 更新 / 削除)
+    // reply(作成 / 更新 / 削除)
     Route::post('qa-board/{thread}/replies', [QaThreadReplyController::class, 'store'])
         ->name('qa-board.replies.store');
     Route::get('qa-board/{thread}/replies/{reply}/edit', [QaThreadReplyController::class, 'edit'])

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Tests\Unit\Events;
 
 use App\Events\AnnouncementMessageSent;
-use App\Models\User;
 use App\Models\Announcement;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

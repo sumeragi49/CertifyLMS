@@ -7,9 +7,7 @@ namespace Tests\Feature\Http\Plan;
 use App\Models\Plan;
 use App\Models\User;
 use App\Models\UserPlanLog;
-use App\Exceptions\Plan\PlanNotDeletableException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class DestroyTest extends TestCase
@@ -29,7 +27,7 @@ class DestroyTest extends TestCase
 
     public function test_cannot_delete_published_plan(): void
     {
-        //$this->withoutExceptionHandling();
+        // $this->withoutExceptionHandling();
 
         $admin = User::factory()->admin()->create();
         $plan = Plan::factory()->published()->create();
@@ -50,7 +48,7 @@ class DestroyTest extends TestCase
 
         $response->assertRedirect(route('admin.plans.index'));
         $this->assertDatabaseHas('plans', [
-            'id' => $plan->id
+            'id' => $plan->id,
         ]);
     }
 

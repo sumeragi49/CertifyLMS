@@ -1,17 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Announcement\IndexRequest;
 use App\Http\Requests\Announcement\StoreRequest;
 use App\Models\Announcement;
-use App\Models\Certification;
-use App\Models\User;
-use App\UseCases\Announcement\IndexAction;
 use App\UseCases\Announcement\CreateAction;
+use App\UseCases\Announcement\IndexAction;
 use App\UseCases\Announcement\StoreAction;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class AnnouncementController extends Controller
 {
@@ -54,8 +54,8 @@ class AnnouncementController extends Controller
         $announcement = $action($request->user(), $request->validated());
 
         return redirect()
-            -> route('admin.announcements.show',$announcement)
-            -> with('success', "アナウンスを作成しました。");
+            ->route('admin.announcements.show', $announcement)
+            ->with('success', 'アナウンスを作成しました。');
     }
 
     /**

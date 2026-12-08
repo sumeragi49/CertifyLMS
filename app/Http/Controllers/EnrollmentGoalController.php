@@ -4,19 +4,18 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\Enrollment;
-use App\Models\EnrollmentGoal;
 use App\Http\Requests\EnrollmentGoal\StoreRequest;
 use App\Http\Requests\EnrollmentGoal\UpdateRequest;
-use App\UseCases\EnrollmentGoal\StoreAction;
-use App\UseCases\EnrollmentGoal\UpdateAction;
-use App\UseCases\EnrollmentGoal\DestroyAction;
+use App\Models\Enrollment;
+use App\Models\EnrollmentGoal;
+use App\Models\User;
 use App\UseCases\EnrollmentGoal\AchieveAction;
+use App\UseCases\EnrollmentGoal\DestroyAction;
+use App\UseCases\EnrollmentGoal\StoreAction;
 use App\UseCases\EnrollmentGoal\UnachieveAction;
-use Illuminate\View\View;
+use App\UseCases\EnrollmentGoal\UpdateAction;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class EnrollmentGoalController extends Controller
 {
@@ -25,11 +24,11 @@ class EnrollmentGoalController extends Controller
      */
     public function store(StoreRequest $request, Enrollment $enrollment, StoreAction $action): RedirectResponse
     {
-        $goal = $action($request->user(),$request->validated(),$enrollment);
+        $goal = $action($request->user(), $request->validated(), $enrollment);
 
         return redirect()
             ->route('enrollments.show', $goal['enrollment_id'])
-            ->with('success', "学習目標を作成しました。");
+            ->with('success', '学習目標を作成しました。');
     }
 
     /**
@@ -49,11 +48,11 @@ class EnrollmentGoalController extends Controller
      */
     public function update(EnrollmentGoal $goal, UpdateRequest $request, UpdateAction $action)
     {
-        $action($goal,$request->validated());
+        $action($goal, $request->validated());
 
         return redirect()
             ->route('enrollments.show', $goal['enrollment_id'])
-            ->with('success', "学習目標を更新しました。");
+            ->with('success', '学習目標を更新しました。');
     }
 
     /**
@@ -67,7 +66,7 @@ class EnrollmentGoalController extends Controller
 
         return redirect()
             ->route('enrollments.show', $goal['enrollment_id'])
-            ->with('success', "学習目標を削除しました。");
+            ->with('success', '学習目標を削除しました。');
     }
 
     public function markAchieve(User $student, EnrollmentGoal $goal, AchieveAction $action): RedirectResponse
@@ -79,14 +78,14 @@ class EnrollmentGoalController extends Controller
 
             return redirect()
                 ->route('enrollments.show', $goal['enrollment_id'])
-                ->with('success', "学習目標を達成状態にしました。");
+                ->with('success', '学習目標を達成状態にしました。');
         } catch (\Exception $e) {
             return redirect()
-            -> route('enrollments.show', $goal['enrollment_id'])
-                ->with('error', "学習目標は既に達成状態にです。");
+                ->route('enrollments.show', $goal['enrollment_id'])
+                ->with('error', '学習目標は既に達成状態にです。');
         }
     }
-    
+
     public function unmarkAchieve(User $student, EnrollmentGoal $goal, UnachieveAction $action): RedirectResponse
     {
         $this->authorize('unmarkAchieved', $goal);
@@ -96,11 +95,11 @@ class EnrollmentGoalController extends Controller
 
             return redirect()
                 ->route('enrollments.show', $goal['enrollment_id'])
-                ->with('success', "学習目標を未達成状態にしました。");
+                ->with('success', '学習目標を未達成状態にしました。');
         } catch (\Exception $e) {
             return redirect()
-            -> route('enrollments.show', $goal['enrollment_id'])
-                ->with('error', "学習目標は既に未達成状態です。");
+                ->route('enrollments.show', $goal['enrollment_id'])
+                ->with('error', '学習目標は既に未達成状態です。');
         }
     }
 }

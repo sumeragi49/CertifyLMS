@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Enums\UserRole;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class EnrollmentNotePolicy
 {

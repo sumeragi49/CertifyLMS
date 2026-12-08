@@ -4,17 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\EnrollmentNote;
 
-use App\Models\User;
 use App\Models\Enrollment;
-use App\Models\EnrollmentNote;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class StoreTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     public function test_coach_can_store_enrollment_note(): void
     {
         $coach = User::factory()->coach()->create();
@@ -26,14 +24,14 @@ class StoreTest extends TestCase
             'body' => 'いい調子です。このまま頑張りましょう。',
         ];
 
-         $response = $this->actingAs($coach)->post(route('enrollments.notes.store', $enrollment), $note);
+        $response = $this->actingAs($coach)->post(route('enrollments.notes.store', $enrollment), $note);
 
         $response->assertSessionDoesntHaveErrors();
         $response->assertStatus(302);
         $this->assertDatabaseHas('enrollment_notes', [
             'author_id' => $coach->id,
             'enrollment_id' => $enrollment->id,
-            'body' => 'いい調子です。このまま頑張りましょう。'
+            'body' => 'いい調子です。このまま頑張りましょう。',
         ]);
     }
 
@@ -48,7 +46,7 @@ class StoreTest extends TestCase
             'body' => '',
         ];
 
-        $response = $this->actingAs($coach)->post(route('enrollments.notes.store', $enrollment),$note);
+        $response = $this->actingAs($coach)->post(route('enrollments.notes.store', $enrollment), $note);
 
         $response->assertSessionHasErrors('body');
     }
@@ -87,7 +85,7 @@ class StoreTest extends TestCase
         $this->assertDatabaseHas('enrollment_notes', [
             'author_id' => $admin->id,
             'enrollment_id' => $enrollment->id,
-            'body' => 'いい調子です。このまま頑張りましょう。'
+            'body' => 'いい調子です。このまま頑張りましょう。',
         ]);
     }
 }

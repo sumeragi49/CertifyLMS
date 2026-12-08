@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Http\Requests\Password;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -25,11 +27,11 @@ class UpdateRequestTest extends TestCase
         $response = $this->actingAs($user)->put(route('settings.password.update'), $updatePassword);
 
         $updateUser = User::where('id', $user->id)
-                   -> first();
+            ->first();
 
         $response->assertSessionDoesntHaveErrors();
         $response->assertStatus(302);
-        $this->assertTrue(Hash::check('pass1234',$updateUser->password));
+        $this->assertTrue(Hash::check('pass1234', $updateUser->password));
     }
 
     #[DataProvider('invalidPayloads')]
@@ -54,7 +56,7 @@ class UpdateRequestTest extends TestCase
             'current_password 異なるパスワードで 422' => [['current_password' => 'abcdefgh'], 'current_password'],
             'password 未指定で 422' => [['password' => ''], 'password'],
             'password 8文字以上で 422' => [['password' => str_repeat('c', 9)], 'password'],
-            'passwordと確認用のpasswordがの不一致 422' => [['password' =>'password','confirmed_password' => 'pass1234'], 'password'],
+            'passwordと確認用のpasswordがの不一致 422' => [['password' => 'password', 'confirmed_password' => 'pass1234'], 'password'],
         ];
     }
 }

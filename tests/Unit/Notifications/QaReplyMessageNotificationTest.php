@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Notifications;
 
-use App\Models\User;
 use App\Models\QaReply;
+use App\Models\User;
 use App\Notifications\QaReplyMessageNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -33,9 +35,9 @@ class QaReplyMessageNotificationTest extends TestCase
         $user = User::factory()->create();
         $reply = QaReply::factory()->create();
 
-        $user -> notify(new QaReplyMessageNotification($reply));
+        $user->notify(new QaReplyMessageNotification($reply));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $user->id,
             'type' => 'App\Notifications\QaReplyMessageNotification',
         ]);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Exceptions\MeetingPack;
 
-use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 use Exception;
 
 class MeetingPackNotDeletableException extends Exception

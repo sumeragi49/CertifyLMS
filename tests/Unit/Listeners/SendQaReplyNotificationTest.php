@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Listeners;
 
 use App\Events\QaReplyReserved;
@@ -31,7 +33,7 @@ class SendQaReplyNotificationTest extends TestCase
             'user_id' => $sender,
         ]);
 
-        $listener = new SendQaReplyNotification();
+        $listener = new SendQaReplyNotification;
         $listener->handle(new QaReplyReserved($reply));
 
         Notification::assertSentTo(

@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\QaReply;
 
-use App\Models\User;
-use App\Models\QaThread;
 use App\Models\QaReply;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use App\Models\QaThread;
+use App\Models\User;
 use Tests\TestCase;
 
 class UpdateTest extends TestCase
@@ -16,7 +16,7 @@ class UpdateTest extends TestCase
      */
     public function test_student_can_update_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
@@ -26,7 +26,7 @@ class UpdateTest extends TestCase
             'body' => '模試の範囲を教えてください(修正済)',
         ];
 
-        $response = $this->actingAs($student)->patch(route('qa-board.replies.update',['thread'=>$qaThread,'reply'=>$qaReply]),$qaUpdateReply );
+        $response = $this->actingAs($student)->patch(route('qa-board.replies.update', ['thread' => $qaThread, 'reply' => $qaReply]), $qaUpdateReply);
 
         $response->assertRedirect(route('qa-board.show', ['thread' => $qaThread]));
 
@@ -37,7 +37,7 @@ class UpdateTest extends TestCase
 
     public function test_other_student_cannot_update_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
@@ -47,14 +47,14 @@ class UpdateTest extends TestCase
             'body' => '模試の範囲を教えてください(修正済)',
         ];
 
-        $response = $this->actingAs($student)->patch(route('qa-board.replies.update',['thread'=>$qaThread,'reply'=>$qaReply]),$qaUpdateReply );
+        $response = $this->actingAs($student)->patch(route('qa-board.replies.update', ['thread' => $qaThread, 'reply' => $qaReply]), $qaUpdateReply);
 
         $response->assertStatus(403);
     }
 
     public function test_coach_cannot_update_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
@@ -64,14 +64,14 @@ class UpdateTest extends TestCase
             'body' => '模試の範囲を教えてください(修正済)',
         ];
 
-        $response = $this->actingAs($coach)->patch(route('qa-board.replies.update',['thread'=>$qaThread,'reply'=>$qaReply]),$qaUpdateReply );
+        $response = $this->actingAs($coach)->patch(route('qa-board.replies.update', ['thread' => $qaThread, 'reply' => $qaReply]), $qaUpdateReply);
 
         $response->assertStatus(403);
     }
 
     public function test_admin_cannot_update_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
@@ -81,7 +81,7 @@ class UpdateTest extends TestCase
             'body' => '模試の範囲を教えてください(修正済)',
         ];
 
-        $response = $this->actingAs($admin)->patch(route('qa-board.replies.update',['thread'=>$qaThread,'reply'=>$qaReply]),$qaUpdateReply );
+        $response = $this->actingAs($admin)->patch(route('qa-board.replies.update', ['thread' => $qaThread, 'reply' => $qaReply]), $qaUpdateReply);
 
         $response->assertStatus(403);
     }

@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Enums\UserRole;
-use App\Models\User;
 use App\Models\QaThread;
-use Illuminate\Auth\Access\Response;
+use App\Models\User;
 
 class ThreadPolicy
 {
@@ -14,7 +15,7 @@ class ThreadPolicy
      */
     public function viewAny(User $user): bool
     {
-        //return $user->role === UserRole::Student;
+        // return $user->role === UserRole::Student;
         return in_array($user->role, [UserRole::Admin, UserRole::Student, UserRole::Coach], true);
     }
 

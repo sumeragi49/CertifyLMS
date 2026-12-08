@@ -1,22 +1,22 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\Plan\IndexRequest;
 use App\Http\Requests\Plan\StoreRequest;
 use App\Http\Requests\Plan\UpdateRequest;
 use App\Models\Plan;
-use App\Policies\PlanPolicy;
-use App\UseCases\Plan\IndexAction;
-use App\UseCases\Plan\StoreAction;
-use App\UseCases\Plan\UpdateAction;
-use App\UseCases\Plan\DestroyAction;
-use App\UseCases\Plan\PublishAction;
 use App\UseCases\Plan\ArchiveAction;
+use App\UseCases\Plan\DestroyAction;
+use App\UseCases\Plan\IndexAction;
+use App\UseCases\Plan\PublishAction;
+use App\UseCases\Plan\StoreAction;
 use App\UseCases\Plan\UnarchiveAction;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
+use App\UseCases\Plan\UpdateAction;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
 
 class PlanController extends Controller
 {
@@ -56,8 +56,8 @@ class PlanController extends Controller
         $plan = $action($request->user(), $request->validated());
 
         return redirect()
-            -> route('admin.plans.show',$plan)
-            -> with('success', "$plan->name を作成しました。");
+            ->route('admin.plans.show', $plan)
+            ->with('success', "$plan->name を作成しました。");
     }
 
     /**
@@ -89,7 +89,7 @@ class PlanController extends Controller
      */
     public function update(Plan $plan, UpdateRequest $request, UpdateAction $action): RedirectResponse
     {
-        $action($plan,$request->validated());
+        $action($plan, $request->validated());
 
         return redirect()
             ->route('admin.plans.update', $plan)
@@ -120,13 +120,13 @@ class PlanController extends Controller
     {
         $this->authorize('publish', $plan);
 
-        try{
+        try {
             $action($plan, request()->user());
 
             return redirect()
                 ->route('admin.plans.show', $plan)
                 ->with('success', "$plan->name を公開しました。");
-        } catch (Exception $e){
+        } catch (Exception $e) {
             return redirect()
                 ->route('admin.plans.index')
                 ->with('error', "$plan->name の状態を変更できません。");
@@ -137,35 +137,33 @@ class PlanController extends Controller
     {
         $this->authorize('archive', $plan);
 
-        try{
+        try {
             $action($plan, request()->user());
 
             return redirect()
                 ->route('admin.plans.show', $plan)
                 ->with('success', "$plan->name をアーカイブにしました。");
-        } catch (Exception $e){
+        } catch (Exception $e) {
             return redirect()
                 ->route('admin.plans.index')
                 ->with('error', "$plan->name の状態を変更できません。");
         }
     }
 
-    public function unarchive(plan $plan, UnarchiveAction $action): RedirectResponse
+    public function unarchive(Plan $plan, UnarchiveAction $action): RedirectResponse
     {
         $this->authorize('unarchive', $plan);
 
-        try{
+        try {
             $action($plan, request()->user());
 
             return redirect()
                 ->route('admin.plans.show', $plan)
                 ->with('success', "$plan->name を下書き状態にしました。");
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             return redirect()
                 ->route('admin.plans.index')
                 ->with('error', "$plan->name の状態を変更できません。");
         }
     }
 }
-
-

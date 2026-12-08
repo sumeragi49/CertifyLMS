@@ -5,12 +5,9 @@ declare(strict_types=1);
 namespace App\UseCases\ThreadReply;
 
 use App\Events\QaReplyReserved;
-use App\Enums\QaThreadStatus;
-use App\Models\QaThread;
 use App\Models\QaReply;
-use App\Models\User;
+use App\Models\QaThread;
 use Illuminate\Support\Facades\DB;
-use Carbon\Carbon;
 
 final class StoreAction
 {

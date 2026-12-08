@@ -7,7 +7,6 @@ namespace Tests\Feature\Http\Plan;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class PublishTest extends TestCase
@@ -23,7 +22,7 @@ class PublishTest extends TestCase
 
         $response->assertRedirect(route('admin.plans.show', $plan));
         $this->assertSame('published', $plan->fresh()->status->value);
-        $this->assertDatabaseHas('plans',[
+        $this->assertDatabaseHas('plans', [
             'status' => 'published',
         ]);
     }
@@ -35,7 +34,7 @@ class PublishTest extends TestCase
 
         $response = $this->actingAs($admin)->postJson(route('admin.plans.publish', $plan));
 
-        $this->assertDatabaseMissing('plans',[
+        $this->assertDatabaseMissing('plans', [
             'status' => 'published',
         ]);
     }

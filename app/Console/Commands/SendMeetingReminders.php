@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Console\Commands;
 
-use Illuminate\Console\Command;
-use App\Models\User;
 use App\Models\Meeting;
 use App\Notifications\SendMeetingReminderNotification;
-use Carbon\Carbon;
+use Illuminate\Console\Command;
 
 class SendMeetingReminders extends Command
 {
@@ -32,7 +32,8 @@ class SendMeetingReminders extends Command
         $window = $this->option('window');
 
         if (! in_array($window, ['eve', 'one_hour_before'], true)) {
-            $this->error("-> 対象の通知はありません。");
+            $this->error('-> 対象の通知はありません。');
+
             return self::FAILURE;
         }
 
@@ -40,22 +41,22 @@ class SendMeetingReminders extends Command
         $eveDay = $now->copy()->addDay();
         $oneHourBefore = $now->copy()->addHour();
 
-        $this->info("=== 判定基準日 ===");
-        $this->info("前日判定: " . $eveDay->toDateString());
-        $this->info("1時間前判定: " . $oneHourBefore->toDateString());
-        $this->info("======");
+        $this->info('=== 判定基準日 ===');
+        $this->info('前日判定: '.$eveDay->toDateString());
+        $this->info('1時間前判定: '.$oneHourBefore->toDateString());
+        $this->info('======');
 
-        $query = Meeting::query()-> with(['student', 'coach']);
+        $query = Meeting::query()->with(['student', 'coach']);
 
         if ($window === 'eve') {
-            $query -> whereBetween('scheduled_at', [
+            $query->whereBetween('scheduled_at', [
                 $eveDay->copy()->startOfDay(),
                 $eveDay->copy()->endOfDay(),
             ])->whereNull('notification_eve_at');
         }
 
         if ($window === 'one_hour_before') {
-            $query -> whereBetween('scheduled_at', [
+            $query->whereBetween('scheduled_at', [
                 $oneHourBefore->copy()->startOfHour(),
                 $oneHourBefore->copy()->endOfHour(),
             ])->whereNull('notification_one_hour_before_at');
@@ -63,12 +64,12 @@ class SendMeetingReminders extends Command
 
         $meetings = $query->get();
 
-        $this->info("取得できた件数: " . $meetings->count() . "件");
+        $this->info('取得できた件数: '.$meetings->count().'件');
 
         foreach ($meetings as $meeting) {
             if (! $meeting->student || ! $meeting->coach) {
                 continue;
-        }
+            }
 
             $meeting->student->notify(new SendMeetingReminderNotification($meeting, $window));
             $meeting->coach->notify(new SendMeetingReminderNotification($meeting, $window));

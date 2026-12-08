@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\DB;
 
 final class UpdateAction
 {
-    public function __invoke(Plan $plan, array $validated): plan
+    public function __invoke(Plan $plan, array $validated): Plan
     {
         return DB::transaction(function () use ($plan, $validated) {
             $plan->update($validated);

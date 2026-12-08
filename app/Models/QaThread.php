@@ -1,9 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
 use App\Enums\QaThreadStatus;
-use Database\Factories\ThreadFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,7 +30,6 @@ class QaThread extends Model
         'resolved_at' => 'datetime',
     ];
 
-
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -40,7 +40,7 @@ class QaThread extends Model
         return $this->belongsTo(Certification::class);
     }
 
-    public function replies():hasMany
+    public function replies(): HasMany
     {
         return $this->hasMany(QaReply::class);
     }

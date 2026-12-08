@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\UseCases\Notification;
 
 use App\Models\InfoNotification;
-use App\Models\User;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Database\Eloquent\Collection;
-use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 final class ReadAllAction
 {
@@ -17,9 +15,9 @@ final class ReadAllAction
         $user = auth()->user();
 
         $notifications = InfoNotification::query()
-                      -> where('notifiable_id',$user->id)
-                      -> where('read_at', null)
-                      -> get();
+            ->where('notifiable_id', $user->id)
+            ->where('read_at', null)
+            ->get();
 
         if ($notifications->isEmpty()) {
             return $notifications;
@@ -27,7 +25,7 @@ final class ReadAllAction
 
         return DB::transaction(function () use ($notifications) {
             $notifications->each->update([
-                'read_at' => now()
+                'read_at' => now(),
             ]);
 
             return $notifications->fresh();

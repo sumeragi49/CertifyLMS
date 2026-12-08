@@ -7,13 +7,12 @@ namespace Tests\Feature\Http\Plan;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class StoreTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     private function payload(array $override = []): array
     {
         $plan = Plan::factory()->create();

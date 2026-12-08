@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class AvatarDestroyTest extends TestCase
@@ -22,7 +23,7 @@ class AvatarDestroyTest extends TestCase
         $response->assertStatus(302);
 
         $this->assertDatabaseMissing('users', [
-            'avatar_url' => '/storage/images/test.jpg'
+            'avatar_url' => '/storage/images/test.jpg',
         ]);
     }
 }

@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Unit\Policies;
 
-use App\Models\User;
 use App\Models\Plan;
+use App\Models\User;
 use App\Policies\PlanPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class PlanPolicyTest extends TestCase

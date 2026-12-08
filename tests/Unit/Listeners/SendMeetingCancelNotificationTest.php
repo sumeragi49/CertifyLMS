@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Listeners;
 
 use App\Events\MeetingCancelReserved;
@@ -27,11 +29,11 @@ class SendMeetingCancelNotificationTest extends TestCase
             'student_id' => $sender->id,
         ]);
 
-        $listener = new SendMeetingCancelNotification();
+        $listener = new SendMeetingCancelNotification;
         $listener->handle(new MeetingCancelReserved($meeting));
 
         Notification::assertSentTo(
-            [$sender,$recipient],
+            [$sender, $recipient],
             MeetingCancelReservedNotification::class,
         );
     }
