@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\EnrollmentGoal;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class DestroyTest extends TestCase

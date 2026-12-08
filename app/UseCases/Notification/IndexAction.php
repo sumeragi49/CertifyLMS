@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\UseCases\Notification;
 
-use App\Models\User;
 use App\Models\InfoNotification;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 final class IndexAction
@@ -24,9 +24,9 @@ final class IndexAction
         }
 
         $unreadCount = InfoNotification::query()
-                     -> where('notifiable_id',$user->id)
-                     -> where('read_at', null)
-                     -> count();
+            ->where('notifiable_id', $user->id)
+            ->where('read_at', null)
+            ->count();
 
         $tabs = [
             'all' => '全件',

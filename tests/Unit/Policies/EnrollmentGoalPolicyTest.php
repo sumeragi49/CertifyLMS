@@ -1,15 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Policies;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
+use App\Models\User;
 use App\Policies\EnrollmentGoalPolicy;
-use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use PHPUnit\Framework\Attributes\DataProvider;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class EnrollmentGoalPolicyTest extends TestCase
@@ -59,4 +58,3 @@ class EnrollmentGoalPolicyTest extends TestCase
         }
     }
 }
-

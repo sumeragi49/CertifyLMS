@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\QaReply;
 
-use App\Models\User;
-use App\Models\QaThread;
 use App\Models\QaReply;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use App\Models\QaThread;
+use App\Models\User;
 use Tests\TestCase;
 
 class DestroyTest extends TestCase
@@ -16,13 +16,13 @@ class DestroyTest extends TestCase
      */
     public function test_student_can_delete_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
         $student = $qaReply->user;
 
-        $response = $this->actingAs($student)->delete(route('qa-board.replies.destroy',['thread'=>$qaThread,'reply'=>$qaReply]));
+        $response = $this->actingAs($student)->delete(route('qa-board.replies.destroy', ['thread' => $qaThread, 'reply' => $qaReply]));
 
         $response->assertRedirect(route('qa-board.show', ['thread' => $qaThread]));
 
@@ -35,40 +35,40 @@ class DestroyTest extends TestCase
 
     public function test_other_student_cannot_delete_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
         $student = User::factory()->student()->create();
 
-        $response = $this->actingAs($student)->delete(route('qa-board.replies.destroy',['thread'=>$qaThread,'reply'=>$qaReply]));
+        $response = $this->actingAs($student)->delete(route('qa-board.replies.destroy', ['thread' => $qaThread, 'reply' => $qaReply]));
 
         $response->assertStatus(403);
     }
 
     public function test_coach_cannot_delete_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
         $coach = User::factory()->coach()->create();
 
-        $response = $this->actingAs($coach)->delete(route('qa-board.replies.destroy',['thread'=>$qaThread,'reply'=>$qaReply]));
+        $response = $this->actingAs($coach)->delete(route('qa-board.replies.destroy', ['thread' => $qaThread, 'reply' => $qaReply]));
 
         $response->assertStatus(403);
     }
 
     public function test_admin_can_delete_qa_reply(): void
     {
-        $qaThread =QaThread::factory()->create();
+        $qaThread = QaThread::factory()->create();
         $qaReply = QaReply::factory()->create([
             'qa_thread_id' => $qaThread->id,
         ]);
         $student = $qaReply->user;
         $admin = User::factory()->admin()->create();
 
-        $response = $this->actingAs($admin)->delete(route('admin.qa-board.replies.destroy',['thread'=>$qaThread,'reply'=>$qaReply]));
+        $response = $this->actingAs($admin)->delete(route('admin.qa-board.replies.destroy', ['thread' => $qaThread, 'reply' => $qaReply]));
 
         $response->assertRedirect(route('admin.qa-board.show', ['thread' => $qaThread]));
 

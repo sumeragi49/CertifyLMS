@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Models;
 
-use App\Enums\AnnouncementTargetType;
 use App\Models\Announcement;
 use App\Models\Certification;
 use App\Models\User;
@@ -42,7 +43,7 @@ class AnnouncementTest extends TestCase
         $this->assertTrue($parent->is($certification));
     }
 
-    public function test_announcement_relation_returns_parent_createdBy(): void
+    public function test_announcement_relation_returns_parent_created_by(): void
     {
         // Arrange
         $admin = User::factory()->admin()->create();

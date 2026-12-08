@@ -5,10 +5,8 @@ declare(strict_types=1);
 namespace App\UseCases\Announcement;
 
 use App\Events\AnnouncementMessageSent;
-use App\Enums\AnnouncementTargetType;
-use App\Models\User;
 use App\Models\Announcement;
-use Carbon\Carbon;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class StoreAction
@@ -22,13 +20,13 @@ final class StoreAction
         if ($validated['target_type'] === 'certification') {
             $targetCertification = $validated['target_certification_id'] ?? null;
             $dispatchedCount = User::with('enrollments')
-                             -> whereHas(
-                                    'enrollments',
-                                    fn ($q) => $q->where('certification_id', $validated['target_certification_id']),
-                            )
-                             -> where('role', 'student')
-                             -> get()
-                             -> count();
+                ->whereHas(
+                    'enrollments',
+                    fn ($q) => $q->where('certification_id', $validated['target_certification_id']),
+                )
+                ->where('role', 'student')
+                ->get()
+                ->count();
 
         } elseif ($validated['target_type'] === 'student') {
             $targetUser = $validated['target_user_id'] ?? null;
@@ -38,9 +36,9 @@ final class StoreAction
             $targetCertification = null;
             $targetUser = null;
             $dispatchedCount = User::query()
-                            -> where('role', 'student')
-                            -> get()
-                            -> count();
+                ->where('role', 'student')
+                ->get()
+                ->count();
         }
 
         return DB::transaction(function () use ($validated, $targetCertification, $targetUser, $dispatchedCount, $admin) {

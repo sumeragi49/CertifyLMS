@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCases\EnrollmentGoal;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class StoreAction
@@ -15,8 +15,7 @@ final class StoreAction
         User $student,
         array $validated,
         Enrollment $enrollment,
-        ): EnrollmentGoal
-    {
+    ): EnrollmentGoal {
         return DB::transaction(fn () => EnrollmentGoal::create([
             'user_id' => $student->id,
             'enrollment_id' => $enrollment->id,

@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use App\Enums\UserRole;
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class EnrollmentGoalSeeder extends Seeder
@@ -27,10 +28,10 @@ class EnrollmentGoalSeeder extends Seeder
             return;
         }
 
-        $enrollment = enrollment::query()
-                           -> where('user_id', $student->id)
-                           -> where('status', 'learning')
-                           -> first();
+        $enrollment = Enrollment::query()
+            ->where('user_id', $student->id)
+            ->where('status', 'learning')
+            ->first();
 
         if (empty($enrollment)) {
             $this->command?->warn('EnrollmentSeeder: 受講登録が存在しません。先に EnrollmentSeeder を実行してください。');
@@ -47,31 +48,31 @@ class EnrollmentGoalSeeder extends Seeder
             [
                 'title' => 'セクション1の終了',
                 'target_date' => now()->subMonths(1)->format('Y-m-d'),
-                'description' => "目標は1か月以内です。テストでは6割を目指します。",
+                'description' => '目標は1か月以内です。テストでは6割を目指します。',
                 'achieved_at' => now()->subDays(15),
             ],
             [
                 'title' => 'セクション2の終了',
                 'target_date' => now()->subDays(21)->format('Y-m-d'),
-                'description' => "目標は3週間以内です。テストでは6割を目指します。",
+                'description' => '目標は3週間以内です。テストでは6割を目指します。',
                 'achieved_at' => null,
             ],
             [
                 'title' => 'セクション3の終了',
                 'target_date' => now()->subDays(14)->format('Y-m-d'),
-                'description' => "目標は2か月以内です。テストでは8割を目指します。",
+                'description' => '目標は2か月以内です。テストでは8割を目指します。',
                 'achieved_at' => null,
             ],
             [
                 'title' => 'セクション4の終了',
                 'target_date' => now()->subDays(7)->format('Y-m-d'),
-                'description' => "目標は1週間以内です。テストでは9割を目指します。",
+                'description' => '目標は1週間以内です。テストでは9割を目指します。',
                 'achieved_at' => null,
             ],
             [
                 'title' => 'セクション5の終了',
                 'target_date' => now()->addDays(7)->format('Y-m-d'),
-                'description' => "目標は3週間以内です。テストでは6割を目指します。",
+                'description' => '目標は3週間以内です。テストでは6割を目指します。',
                 'achieved_at' => null,
             ],
         ];

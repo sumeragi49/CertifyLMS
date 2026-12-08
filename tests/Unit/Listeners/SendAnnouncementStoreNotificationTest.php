@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Listeners;
 
 use App\Events\AnnouncementMessageSent;
 use App\Listeners\SendAnnouncementStoreNotification;
 use App\Models\Announcement;
 use App\Models\User;
-use App\Models\Certification;
 use App\Notifications\AnnouncementMessageNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -27,7 +28,7 @@ class SendAnnouncementStoreNotificationTest extends TestCase
 
         $announcement = Announcement::factory()->create();
 
-        $listener = new SendAnnouncementStoreNotification();
+        $listener = new SendAnnouncementStoreNotification;
         $listener->handle(new AnnouncementMessageSent($announcement));
 
         Notification::assertSentTo(
@@ -44,7 +45,7 @@ class SendAnnouncementStoreNotificationTest extends TestCase
 
         $announcement = Announcement::factory()->create();
 
-        $listener = new SendAnnouncementStoreNotification();
+        $listener = new SendAnnouncementStoreNotification;
         $listener->handle(new AnnouncementMessageSent($announcement));
 
         Notification::assertSentTo(

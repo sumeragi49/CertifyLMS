@@ -1,12 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\QaThread;
 
-use App\Models\User;
-use App\Models\QaThread;
 use App\Models\Certification;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use App\Models\QaThread;
+use App\Models\User;
 use Tests\TestCase;
 
 class StoreTest extends TestCase
@@ -26,7 +26,7 @@ class StoreTest extends TestCase
             'body' => '難易度ごとにできる問題を変更することは可能ですか？',
         ];
 
-        $response = $this->actingAs($student)->post(route('qa-board.store'),$qaThread);
+        $response = $this->actingAs($student)->post(route('qa-board.store'), $qaThread);
 
         $newThread = QaThread::latest('id')->first();
 
@@ -53,7 +53,7 @@ class StoreTest extends TestCase
             'body' => '難易度ごとにできる問題を変更することは可能ですか？',
         ];
 
-        $response = $this->actingAs($student)->post(route('qa-board.store'),$qaThread);
+        $response = $this->actingAs($student)->post(route('qa-board.store'), $qaThread);
 
         $response->assertSessionHasErrors('certification_id');
     }
@@ -70,7 +70,7 @@ class StoreTest extends TestCase
             'body' => '難易度ごとにできる問題を変更することは可能ですか？',
         ];
 
-        $response = $this->actingAs($student)->post(route('qa-board.store'),$qaThread);
+        $response = $this->actingAs($student)->post(route('qa-board.store'), $qaThread);
 
         $response->assertSessionHasErrors('title');
     }

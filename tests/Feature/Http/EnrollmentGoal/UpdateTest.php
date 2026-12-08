@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\EnrollmentGoal;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
-use Carbon\Carbon;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class UpdateTest extends TestCase
@@ -33,7 +31,7 @@ class UpdateTest extends TestCase
             'description' => '目標は7割です。',
         ];
 
-        $response = $this->actingAs($student)->patch(route('enrollment-goals.update', $goal),$updateGoal);
+        $response = $this->actingAs($student)->patch(route('enrollment-goals.update', $goal), $updateGoal);
 
         $response->assertRedirect(route('enrollments.show', $enrollment));
 

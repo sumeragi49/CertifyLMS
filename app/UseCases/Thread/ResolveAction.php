@@ -14,7 +14,7 @@ final class ResolveAction
     {
         return DB::transaction(function () use ($thread) {
             $thread->update([
-            'status' => QaThreadStatus::Resolved->value,
+                'status' => QaThreadStatus::Resolved->value,
             ]);
 
             return $thread->fresh();

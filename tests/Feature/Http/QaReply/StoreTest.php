@@ -1,12 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\QaReply;
 
-use App\Models\User;
 use App\Models\QaThread;
-use App\Models\QaReply;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use App\Models\User;
 use Tests\TestCase;
 
 class StoreTest extends TestCase
@@ -23,10 +22,10 @@ class StoreTest extends TestCase
         $qaReply = [
             'user_id' => $student->id,
             'qa_thread_id' => $qaThread->id,
-            'body' => '模試について、サポートセンターについて聞いた方がいいです。'
+            'body' => '模試について、サポートセンターについて聞いた方がいいです。',
         ];
 
-        $response = $this->actingAs($student)->post(route('qa-board.replies.store',$qaThread),$qaReply);
+        $response = $this->actingAs($student)->post(route('qa-board.replies.store', $qaThread), $qaReply);
 
         $response->assertRedirect(route('qa-board.show', ['thread' => $qaThread]));
 
@@ -46,10 +45,10 @@ class StoreTest extends TestCase
         $qaReply = [
             'user_id' => $coach->id,
             'qa_thread_id' => $qaThread->id,
-            'body' => '模試について、サポートセンターについて聞いた方がいいです。'
+            'body' => '模試について、サポートセンターについて聞いた方がいいです。',
         ];
 
-        $response = $this->actingAs($coach)->post(route('qa-board.replies.store',$qaThread),$qaReply);
+        $response = $this->actingAs($coach)->post(route('qa-board.replies.store', $qaThread), $qaReply);
 
         $response->assertRedirect(route('qa-board.show', ['thread' => $qaThread]));
 
@@ -69,10 +68,10 @@ class StoreTest extends TestCase
         $qaReply = [
             'user_id' => $admin->id,
             'qa_thread_id' => $qaThread->id,
-            'body' => '模試について、サポートセンターについて聞いた方がいいです。'
+            'body' => '模試について、サポートセンターについて聞いた方がいいです。',
         ];
 
-        $response = $this->actingAs($admin)->post(route('qa-board.replies.store',$qaThread),$qaReply);
+        $response = $this->actingAs($admin)->post(route('qa-board.replies.store', $qaThread), $qaReply);
 
         $response->assertStatus(403);
     }
@@ -86,10 +85,10 @@ class StoreTest extends TestCase
         $qaReply = [
             'user_id' => $student->id,
             'qa_thread_id' => $qaThread->id,
-            'body' => ''
+            'body' => '',
         ];
 
-        $response = $this->actingAs($student)->post(route('qa-board.replies.store',$qaThread),$qaReply);
+        $response = $this->actingAs($student)->post(route('qa-board.replies.store', $qaThread), $qaReply);
 
         $response->assertSessionHasErrors('body');
     }

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\UseCases\EnrollmentNote;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class StoreAction
@@ -15,8 +15,7 @@ final class StoreAction
         User $coach,
         array $validated,
         Enrollment $enrollment,
-        ): EnrollmentNote
-    {
+    ): EnrollmentNote {
         return DB::transaction(fn () => EnrollmentNote::create([
             'author_id' => $coach->id,
             'enrollment_id' => $enrollment->id,

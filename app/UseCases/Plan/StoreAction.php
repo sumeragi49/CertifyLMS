@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\UseCases\Plan;
 
 use App\Enums\PlanStatus;
-use App\Models\User;
 use App\Models\Plan;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class StoreAction

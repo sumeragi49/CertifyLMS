@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Events;
 
-use App\Models\Meeting;
 use App\Events\MeetingReserved;
+use App\Models\Meeting;
 use Illuminate\Broadcasting\PrivateChannel;
 use Tests\TestCase;
 
@@ -23,7 +25,7 @@ class MeetingReservedTest extends TestCase
 
         // Assert
         $this->assertInstanceOf(PrivateChannel::class, $channel);
-        $this->assertSame("private-meeting.index", $channel->name, 'Meeting 単位の Private Channel (private- prefix 付与) に送るはず');
+        $this->assertSame('private-meeting.index', $channel->name, 'Meeting 単位の Private Channel (private- prefix 付与) に送るはず');
     }
 
     public function test_broadcast_as_returns_event_alias_meeting(): void

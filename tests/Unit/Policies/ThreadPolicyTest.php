@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Policies;
 
-use App\Models\User;
 use App\Models\QaThread;
+use App\Models\User;
 use App\Policies\ThreadPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ThreadPolicyTest extends TestCase

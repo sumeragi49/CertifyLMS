@@ -7,7 +7,6 @@ namespace Tests\Feature\Http\Plan;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class IndexTest extends TestCase
@@ -46,8 +45,8 @@ class IndexTest extends TestCase
     public function test_keyword_filter_matches_name_only(): void
     {
         $admin = User::factory()->admin()->create();
-        plan::factory()->published()->create(['name' => '4ヵ月プラン']);
-        plan::factory()->published()->create(['name' => '9ヵ月プラン']);
+        Plan::factory()->published()->create(['name' => '4ヵ月プラン']);
+        Plan::factory()->published()->create(['name' => '9ヵ月プラン']);
 
         $response = $this->actingAs($admin)->get(route('admin.plans.index', ['keyword' => '4ヵ月']));
 

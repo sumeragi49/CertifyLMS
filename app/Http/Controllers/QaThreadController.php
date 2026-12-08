@@ -1,31 +1,29 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
-use App\Enums\QaThreadStatus;
 use App\Http\Requests\Thread\IndexRequest;
 use App\Http\Requests\Thread\StoreRequest;
 use App\Http\Requests\Thread\UpdateRequest;
-use App\Models\User;
-use App\Models\QaThread;
 use App\Models\Certification;
-use App\Models\QaReply;
-use App\UseCases\Thread\IndexAction;
+use App\Models\QaThread;
 use App\UseCases\Thread\CreateAction;
-use App\UseCases\Thread\StoreAction;
-use App\UseCases\Thread\ShowAction;
-use App\UseCases\Thread\UpdateAction;
 use App\UseCases\Thread\DestroyAction;
+use App\UseCases\Thread\IndexAction;
 use App\UseCases\Thread\ResolveAction;
+use App\UseCases\Thread\ShowAction;
+use App\UseCases\Thread\StoreAction;
 use App\UseCases\Thread\UnResolveAction;
+use App\UseCases\Thread\UpdateAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
-use Carbon\Carbon;
 
 class QaThreadController extends Controller
 {
-    public function index(IndexRequest $request,IndexAction $action): view
+    public function index(IndexRequest $request, IndexAction $action): View
     {
         $this->authorize('viewAny', QaThread::class);
 
@@ -70,7 +68,7 @@ class QaThreadController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(QaThread $thread, ShowAction $action): view
+    public function show(QaThread $thread, ShowAction $action): View
     {
         $this->authorize('view', $thread);
 
@@ -82,12 +80,12 @@ class QaThreadController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(QaThread $thread): view
+    public function edit(QaThread $thread): View
     {
         $this->authorize('update', $thread);
 
         return view('qa-thread.edit', [
-            'thread' => $thread
+            'thread' => $thread,
         ]);
     }
 
@@ -96,7 +94,7 @@ class QaThreadController extends Controller
      */
     public function update(QaThread $thread, UpdateRequest $request, UpdateAction $action): RedirectResponse
     {
-        $action($thread,$request->validated());
+        $action($thread, $request->validated());
 
         return redirect()
             ->route('qa-board.show', $thread)

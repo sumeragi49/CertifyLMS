@@ -7,7 +7,6 @@ namespace Tests\Feature\Http\Plan;
 use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class ArchiveTest extends TestCase
@@ -23,7 +22,7 @@ class ArchiveTest extends TestCase
 
         $response->assertRedirect(route('admin.plans.show', $plan));
         $this->assertSame('archived', $plan->fresh()->status->value);
-        $this->assertDatabaseHas('plans',[
+        $this->assertDatabaseHas('plans', [
             'status' => 'archived',
         ]);
     }
@@ -35,7 +34,7 @@ class ArchiveTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('admin.plans.archive', $plan));
 
-        $this->assertDatabaseMissing('plans',[
+        $this->assertDatabaseMissing('plans', [
             'status' => 'archived',
         ]);
     }

@@ -1,17 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
-use App\Enums\QaThreadStatus;
 use App\Http\Requests\Reply\StoreRequest;
 use App\Http\Requests\Reply\UpdateRequest;
-use App\Models\User;
-use App\Models\QaThread;
 use App\Models\QaReply;
+use App\Models\QaThread;
+use App\UseCases\ThreadReply\DestroyAction;
 use App\UseCases\ThreadReply\StoreAction;
 use App\UseCases\ThreadReply\UpdateAction;
-use App\UseCases\ThreadReply\DestroyAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
@@ -56,13 +56,13 @@ class QaThreadReplyController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(QaThread $thread, QaReply $reply): view
+    public function edit(QaThread $thread, QaReply $reply): View
     {
         $this->authorize('update', $reply);
 
         return view('qa-thread.reply-edit', [
             'thread' => $thread,
-            'reply' => $reply
+            'reply' => $reply,
         ]);
     }
 
@@ -71,7 +71,7 @@ class QaThreadReplyController extends Controller
      */
     public function update(QaThread $thread, QaReply $reply, UpdateRequest $request, UpdateAction $action): RedirectResponse
     {
-        $action($reply,$request->validated());
+        $action($reply, $request->validated());
 
         return redirect()
             ->route('qa-board.show', $thread)

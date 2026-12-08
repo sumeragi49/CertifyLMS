@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Notifications;
 
-use App\Models\User;
 use App\Models\ChatMessage;
+use App\Models\User;
 use App\Notifications\ChatMessageNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -33,9 +35,9 @@ class ChatMessageNotificationTest extends TestCase
         $user = User::factory()->create();
         $message = ChatMessage::factory()->create();
 
-        $user -> notify(new ChatMessageNotification($message));
+        $user->notify(new ChatMessageNotification($message));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $user->id,
             'type' => 'App\Notifications\ChatMessageNotification',
         ]);

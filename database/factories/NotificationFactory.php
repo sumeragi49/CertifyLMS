@@ -1,19 +1,23 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
-use App\Models\User;
 use App\Models\InfoNotification;
+use App\Models\Model;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<Model>
  */
 class NotificationFactory extends Factory
 {
     protected $model = InfoNotification::class;
+
     /**
      * Define the model's default state.
      *
@@ -51,7 +55,7 @@ class NotificationFactory extends Factory
             'meeting_canceled' => '面談がキャンセルされました。',
             'meeting_reminder' => 'まもなく予約した面談の時間です。',
             'admin_announcement' => '運営からのお知らせがあります。',
-            'default'  => '新しい通知があります。',
+            'default' => '新しい通知があります。',
         };
 
         return [

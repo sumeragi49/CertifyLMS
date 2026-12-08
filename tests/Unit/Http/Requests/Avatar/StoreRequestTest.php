@@ -1,13 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Http\Requests\Avatar;
 
 use App\Models\User;
-use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\File;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -19,7 +20,7 @@ class StoreRequestTest extends TestCase
     {
         Storage::fake('public');
 
-        carbon::setTestNow('2026-12-02 12:00:00');
+        Carbon::setTestNow('2026-12-02 12:00:00');
 
         $user = User::factory()->create();
 
@@ -46,7 +47,7 @@ class StoreRequestTest extends TestCase
         $user = User::factory()->create();
 
         $file = [
-            UploadedFile::fake()->image('avatar.jpg', 500, 500)
+            UploadedFile::fake()->image('avatar.jpg', 500, 500),
         ];
 
         if (isset($overrides['avatar_type'])) {
@@ -57,7 +58,7 @@ class StoreRequestTest extends TestCase
             unset($overrides['avatar_type']);
         }
 
-        $updateAvatar = array_merge($file,$overrides);
+        $updateAvatar = array_merge($file, $overrides);
 
         $response = $this->actingAs($user)->postJson(route('settings.avatar.store'), $updateAvatar);
 
@@ -69,7 +70,7 @@ class StoreRequestTest extends TestCase
     {
         return [
             'avatar gifで 422' => [['avatar_type' => 'gif'], 'avatar'],
-            'avatar 2049KBで 422' => [['avatar_type' => 'oversize'], 'avatar']
+            'avatar 2049KBで 422' => [['avatar_type' => 'oversize'], 'avatar'],
         ];
     }
 }

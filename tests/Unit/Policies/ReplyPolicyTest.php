@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Policies;
 
-use App\Models\User;
 use App\Models\QaReply;
+use App\Models\User;
 use App\Policies\ReplyPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ReplyPolicyTest extends TestCase

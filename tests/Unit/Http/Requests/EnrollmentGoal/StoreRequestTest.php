@@ -1,13 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Http\Requests\EnrollmentGoal;
 
-use App\Models\User;
 use App\Models\Enrollment;
-use Carbon\Carbon;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
-use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class StoreRequestTest extends TestCase

@@ -6,8 +6,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\EnrollmentStatus;
 use App\Enums\MeetingStatus;
-use App\Events\MeetingReserved;
 use App\Events\MeetingCancelReserved;
+use App\Events\MeetingReserved;
 use App\Exceptions\MeetingQuota\InsufficientMeetingQuotaException;
 use App\Exceptions\Mentoring\MeetingAlreadyStartedException;
 use App\Exceptions\Mentoring\MeetingNoAvailableCoachException;
@@ -257,8 +257,8 @@ class MeetingController extends Controller
         });
 
         DB::afterCommit(function () use ($meeting): void {
-                broadcast(new MeetingCancelReserved($meeting->load('student','coach')))->toOthers();
-            });
+            broadcast(new MeetingCancelReserved($meeting->load('student', 'coach')))->toOthers();
+        });
 
         return redirect()
             ->route('meetings.show', $meeting)

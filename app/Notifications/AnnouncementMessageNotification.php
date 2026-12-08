@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Notifications;
 
 use App\Models\Announcement;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -38,11 +39,11 @@ class AnnouncementMessageNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-                    ->greeting('こんにちは！')
-                    ->line('管理者によるアナウンスを受け付けました。')
-                    ->line('通知の確認')
-                    ->line('ご確認ください。')
-                    ->line($this->announcement->body);
+            ->greeting('こんにちは！')
+            ->line('管理者によるアナウンスを受け付けました。')
+            ->line('通知の確認')
+            ->line('ご確認ください。')
+            ->line($this->announcement->body);
     }
 
     /**

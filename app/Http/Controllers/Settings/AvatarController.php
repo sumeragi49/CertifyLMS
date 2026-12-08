@@ -1,15 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Settings;
 
-use App\Models\User;
-use App\Http\Requests\Avatar\StoreRequest;
 use App\Http\Controllers\Controller;
-use App\UseCases\Avatar\StoreAction;
+use App\Http\Requests\Avatar\StoreRequest;
 use App\UseCases\Avatar\DestroyAction;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
+use App\UseCases\Avatar\StoreAction;
 
 class AvatarController extends Controller
 {
@@ -20,11 +18,11 @@ class AvatarController extends Controller
     {
         $user = auth()->user();
 
-        $action($user,$request->validated());
+        $action($user, $request->validated());
 
         return redirect()
             ->route('settings.profile.edit')
-            ->with('success', "画像を保存しました。");
+            ->with('success', '画像を保存しました。');
     }
 
     /**
@@ -38,6 +36,6 @@ class AvatarController extends Controller
 
         return redirect()
             ->route('settings.profile.edit')
-            ->with('success', "画像を削除しました。");
+            ->with('success', '画像を削除しました。');
     }
 }

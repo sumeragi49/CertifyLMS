@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\UseCases\MeetingPack;
 
 use App\Enums\MeetingPackStatus;
-use App\Models\User;
 use App\Models\MeetingPack;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
 final class StoreAction

@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\Announcement;
 
 use App\Models\Announcement;
 use App\Models\Certification;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class StoreTest extends TestCase
@@ -15,7 +16,7 @@ class StoreTest extends TestCase
      * A basic feature test example.
      */
     use RefreshDatabase;
-    
+
     private function allStudentPayload(array $override = []): array
     {
         $announcement = Announcement::factory()->create();

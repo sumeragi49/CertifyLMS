@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\Settings;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
@@ -24,7 +25,7 @@ class ProfileUpdateTest extends TestCase
 
         $response->assertStatus(302);
         $this->assertDatabaseHas('users', [
-            'name' => '田中太郎'
+            'name' => '田中太郎',
         ]);
     }
 
@@ -35,7 +36,7 @@ class ProfileUpdateTest extends TestCase
         $updateProfile = [
             'name' => '田中太郎',
             'bio' => 'よろしくお願いいします。',
-            'meeting_url' => 'https://meet.google.com/coach-test-room'
+            'meeting_url' => 'https://meet.google.com/coach-test-room',
         ];
 
         $response = $this->actingAs($coach)->patch(route('settings.profile.update'), $updateProfile);

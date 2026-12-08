@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Http\EnrollmentGoal;
 
-use App\Models\User;
 use App\Models\Enrollment;
 use App\Models\EnrollmentGoal;
-use Carbon\Carbon;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class MarkAchieveTest extends TestCase
@@ -32,7 +30,7 @@ class MarkAchieveTest extends TestCase
         $response->assertRedirect(route('enrollments.show', $enrollment));
 
         $achievedGoal = EnrollmentGoal::where('id', $goal->id)
-                     -> first();
+            ->first();
 
         $this->assertDatabaseHas('enrollment_goals', [
             'achieved_at' => $achievedGoal['achieved_at'],

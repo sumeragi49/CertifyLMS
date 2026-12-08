@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\UseCases\Profile;
 
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 final class EditAction
 {
-    public function __invoke(User $user, array $tabs = []): Array
+    public function __invoke(User $user, array $tabs = []): array
     {
         $activeTab = $tabs['tab'] ?? null;
 

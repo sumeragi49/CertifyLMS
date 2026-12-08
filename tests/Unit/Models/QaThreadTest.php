@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Models;
 
-use App\Models\User;
-use App\Models\QaThread;
-use App\Models\QaReply;
 use App\Models\Certification;
+use App\Models\QaReply;
+use App\Models\QaThread;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -14,7 +16,6 @@ class QaThreadTest extends TestCase
     /**
      * A basic unit test example.
      */
-
     use RefreshDatabase;
 
     public function test_user_relation_returns_owner_user(): void
@@ -57,7 +58,7 @@ class QaThreadTest extends TestCase
         $resolvedThread = QaThread::factory()->create();
 
         $results = QaThread::where('status', 'unresolved')
-                 ->get();
+            ->get();
 
         $this->assertCount(1, $results, 'status=unresolved qaThread のみ抽出されるはず');
         $this->assertTrue($results->first()->is($resolvedThread));

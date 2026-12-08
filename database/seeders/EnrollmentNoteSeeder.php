@@ -1,12 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
-use App\Models\User;
 use App\Models\Certification;
 use App\Models\Enrollment;
 use App\Models\EnrollmentNote;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class EnrollmentNoteSeeder extends Seeder
@@ -20,27 +21,26 @@ class EnrollmentNoteSeeder extends Seeder
         $coach2 = User::query()->where('email', 'coach2@certify-lms.test')->first();
 
         $certifications1 = Certification::with('coaches')
-                        -> whereHas(
-                                'coaches',
-                                fn ($q) => $q->where('user_id', $coach1->id),
-                            )
-                        -> pluck('id');
+            ->whereHas(
+                'coaches',
+                fn ($q) => $q->where('user_id', $coach1->id),
+            )
+            ->pluck('id');
 
         $certifications2 = Certification::with('coaches')
-                        -> whereHas(
-                                'coaches',
-                                fn ($q) => $q->where('user_id', $coach2->id),
-                            )
-                        -> pluck('id');
+            ->whereHas(
+                'coaches',
+                fn ($q) => $q->where('user_id', $coach2->id),
+            )
+            ->pluck('id');
 
         $enrollments1 = Enrollment::query()
-                           -> whereIn('certification_id', $certifications1)
-                           -> get();
+            ->whereIn('certification_id', $certifications1)
+            ->get();
 
         $enrollments2 = Enrollment::query()
-                           -> whereIn('certification_id', $certifications2)
-                           -> get();
-
+            ->whereIn('certification_id', $certifications2)
+            ->get();
 
         $this->createEnrollmentNote1($coach1, $enrollments1);
         $this->createEnrollmentNote2($coach2, $enrollments2);

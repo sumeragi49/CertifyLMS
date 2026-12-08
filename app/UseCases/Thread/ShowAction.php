@@ -11,7 +11,7 @@ final class ShowAction
     public function __invoke(QaThread $thread): Thread
     {
         return $thread->with('replies', 'user', 'certification')
-                      ->withCount('replies')
-                      ->get();
+            ->withCount('replies')
+            ->get();
     }
 }

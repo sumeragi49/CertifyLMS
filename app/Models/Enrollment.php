@@ -72,7 +72,7 @@ class Enrollment extends Model
         return $this->hasOne(Certificate::class);
     }
 
-    public function notes():HasMany
+    public function notes(): HasMany
     {
         return $this->hasMany(EnrollmentNote::class);
     }

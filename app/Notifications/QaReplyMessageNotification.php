@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Notifications;
 
 use App\Models\QaReply;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -37,10 +38,10 @@ class QaReplyMessageNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-                    ->greeting('こんにちは！')
-                    ->line('スレッドの解答を受け付けました。')
-                    ->action('通知の確認', route('qa-board.index'))
-                    ->line('ご確認ください。');
+            ->greeting('こんにちは！')
+            ->line('スレッドの解答を受け付けました。')
+            ->action('通知の確認', route('qa-board.index'))
+            ->line('ご確認ください。');
     }
 
     /**
@@ -54,7 +55,7 @@ class QaReplyMessageNotification extends Notification
             'notification_type' => 'qa_reply_received',
             'title' => '質問に対しての解答',
             'message' => '質問に対しての返信があります。ご確認ください。',
-            'url' => route('qa-board.index')
+            'url' => route('qa-board.index'),
         ];
     }
 }

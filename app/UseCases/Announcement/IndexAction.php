@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\UseCases\Announcement;
 
-use App\Models\User;
 use App\Models\Announcement;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 
 final class IndexAction
@@ -16,7 +16,7 @@ final class IndexAction
     public function __invoke(User $admin): array
     {
         $announcements = Announcement::query()
-                      -> paginate(10);
+            ->paginate(10);
 
         return [
             'announcements' => $announcements,

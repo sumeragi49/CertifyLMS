@@ -36,7 +36,7 @@ class UpdateRequestTest extends TestCase
         $updateProfile = [
             'name' => '田中太郎',
             'bio' => 'よろしくお願いいします。',
-            'meeting_url' => 'https://meet.google.com/coach-taro-room'
+            'meeting_url' => 'https://meet.google.com/coach-taro-room',
         ];
 
         $response = $this->actingAs($user)->patch(route('settings.profile.update'), $updateProfile);
@@ -45,7 +45,7 @@ class UpdateRequestTest extends TestCase
         $response->assertStatus(302);
         $this->assertDatabaseHas('users', [
             'name' => '田中太郎',
-            'meeting_url' => 'https://meet.google.com/coach-taro-room'
+            'meeting_url' => 'https://meet.google.com/coach-taro-room',
         ]);
     }
 

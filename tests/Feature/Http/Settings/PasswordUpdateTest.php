@@ -1,11 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature\Http\Settings;
 
 use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class PasswordUpdateTest extends TestCase
@@ -25,9 +26,9 @@ class PasswordUpdateTest extends TestCase
         $response = $this->actingAs($user)->put(route('settings.password.update'), $updatePassword);
 
         $updateUser = User::where('id', $user->id)
-                   -> first();
+            ->first();
 
         $response->assertStatus(302);
-        $this->assertTrue(Hash::check('pass1234',$updateUser->password));
+        $this->assertTrue(Hash::check('pass1234', $updateUser->password));
     }
 }

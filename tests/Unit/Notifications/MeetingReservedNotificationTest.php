@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Notifications;
 
-use App\Models\User;
 use App\Models\Meeting;
+use App\Models\User;
 use App\Notifications\MeetingReservedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -33,9 +35,9 @@ class MeetingReservedNotificationTest extends TestCase
         $user = User::factory()->create();
         $meeting = Meeting::factory()->create();
 
-        $user -> notify(new MeetingReservedNotification($meeting));
+        $user->notify(new MeetingReservedNotification($meeting));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $user->id,
             'type' => 'App\Notifications\MeetingReservedNotification',
         ]);

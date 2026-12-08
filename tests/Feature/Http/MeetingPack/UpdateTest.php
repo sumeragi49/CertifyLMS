@@ -7,7 +7,6 @@ namespace Tests\Feature\Http\MeetingPack;
 use App\Models\MeetingPack;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
 class UpdateTest extends TestCase

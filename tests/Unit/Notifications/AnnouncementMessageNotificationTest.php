@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Notifications;
 
-use App\Models\User;
 use App\Models\Announcement;
+use App\Models\User;
 use App\Notifications\AnnouncementMessageNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -36,9 +38,9 @@ class AnnouncementMessageNotificationTest extends TestCase
         $admin = User::factory()->admin()->create();
         $announcement = Announcement::factory()->create();
 
-        $admin -> notify(new AnnouncementMessageNotification($announcement));
+        $admin->notify(new AnnouncementMessageNotification($announcement));
 
-        $this->assertDatabaseHas('notifications',[
+        $this->assertDatabaseHas('notifications', [
             'notifiable_id' => $admin->id,
             'type' => 'App\Notifications\AnnouncementMessageNotification',
         ]);
