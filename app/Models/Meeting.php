@@ -40,6 +40,8 @@ class Meeting extends Model
         'meeting_url_snapshot',
         'completed_at',
         'meeting_quota_transaction_id',
+        'notification_eve_at',
+        'notification_one_hour_before_at',
     ];
 
     protected $casts = [
@@ -47,6 +49,8 @@ class Meeting extends Model
         'scheduled_at' => 'datetime',
         'canceled_at' => 'datetime',
         'completed_at' => 'datetime',
+        'notification_eve_at' => 'datetime',
+        'notification_one_hour_before_at' => 'datetime',
     ];
 
     /**
