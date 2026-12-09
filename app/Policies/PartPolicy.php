@@ -7,7 +7,6 @@ namespace App\Policies;
 use App\Enums\ContentStatus;
 use App\Enums\UserRole;
 use App\Models\Certification;
-use App\Models\CertificationCoachAssignment;
 use App\Models\Part;
 use App\Models\User;
 
@@ -82,7 +81,7 @@ class PartPolicy
         return $certification->coaches()->where('users.id', $coach->id)->exists();
     }
 
-    private function partCanManage(User $auth, part $part): bool
+    private function partCanManage(User $auth, Part $part): bool
     {
         return match ($auth->role) {
             UserRole::Admin => true,
@@ -91,7 +90,7 @@ class PartPolicy
         };
     }
 
-    private function partAssignedCoach(User $coach, part $part): bool
+    private function partAssignedCoach(User $coach, Part $part): bool
     {
         return $part->certification->coaches()->where('users.id', $coach->id)->exists();
     }
