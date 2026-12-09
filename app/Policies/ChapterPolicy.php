@@ -6,7 +6,6 @@ namespace App\Policies;
 
 use App\Enums\ContentStatus;
 use App\Enums\UserRole;
-use App\Models\Certification;
 use App\Models\Chapter;
 use App\Models\Part;
 use App\Models\User;
@@ -24,7 +23,7 @@ class ChapterPolicy
     {
         return match ($auth->role) {
             UserRole::Admin => true,
-            UserRole::Coach => false,
+            UserRole::Coach => true && $this->partAssignedCoach($auth, $part->certification),
             default => false,
         };
     }
@@ -33,52 +32,66 @@ class ChapterPolicy
     {
         return match ($auth->role) {
             UserRole::Admin => true,
-            UserRole::Coach => false,
+            UserRole::Coach => true && $this->chapterAssignedCoach($auth, $chapter),
             default => $chapter->status === ContentStatus::Published,
         };
     }
 
     public function create(User $auth, Part $part): bool
     {
-        return $this->canManage($auth, $part->certification);
+        return $this->partCanManage($auth, $part);
     }
 
     public function update(User $auth, Chapter $chapter): bool
     {
-        return $this->canManage($auth, $chapter->part->certification);
+        return $this->chapterCanManage($auth, $chapter);
     }
 
     public function delete(User $auth, Chapter $chapter): bool
     {
-        return $this->canManage($auth, $chapter->part->certification);
+        return $this->chapterCanManage($auth, $chapter);
     }
 
     public function publish(User $auth, Chapter $chapter): bool
     {
-        return $this->canManage($auth, $chapter->part->certification);
+        return $this->chapterCanManage($auth, $chapter);
     }
 
     public function unpublish(User $auth, Chapter $chapter): bool
     {
-        return $this->canManage($auth, $chapter->part->certification);
+        return $this->chapterCanManage($auth, $chapter);
     }
 
     public function reorder(User $auth, Part $part): bool
     {
-        return $this->canManage($auth, $part->certification);
+        return $this->canManage($auth, $part);
     }
 
-    private function canManage(User $auth, Certification $certification): bool
+    private function partCanManage(User $auth, Part $part): bool
     {
         return match ($auth->role) {
             UserRole::Admin => true,
-            UserRole::Coach => false,
+            UserRole::Coach => true && $this->partAssignedCoach($auth, $part),
             default => false,
         };
     }
 
-    private function assignedCoach(User $coach, Certification $certification): bool
+    private function partAssignedCoach(User $coach, Part $part): bool
     {
-        return $certification->coaches()->where('users.id', $coach->id)->exists();
+        return $part->certification->coaches()->where('users.id', $coach->id)->exists();
+    }
+
+    private function chapterCanManage(User $auth, Chapter $chapter): bool
+    {
+        return match ($auth->role) {
+            UserRole::Admin => true,
+            UserRole::Coach => true && $this->chapterAssignedCoach($auth, $chapter),
+            default => false,
+        };
+    }
+
+    private function chapterAssignedCoach(User $coach, Chapter $chapter): bool
+    {
+        return $chapter->part->certification->coaches()->where('users.id', $coach->id)->exists();
     }
 }
