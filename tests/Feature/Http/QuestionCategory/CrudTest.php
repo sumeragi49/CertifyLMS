@@ -101,4 +101,74 @@ class CrudTest extends TestCase
             ->get(route('admin.certifications.question-categories.index', $cert))
             ->assertForbidden();
     }
+
+    public function test_assigned_coach_can_create_question_category(): void
+    {
+        $coach = User::factory()->coach()->create();
+        $cert = Certification::factory()->published()->create();
+        $this->assignCoach($coach, $cert);
+        $category = [
+            'certification_id' => $cert->id,
+            'name' => 'テクノロジー系',
+            'slug' => 'technology',
+            'sort_order' => 10,
+        ];
+
+        $this->actingAs($coach)
+            ->post(route('admin.certifications.question-categories.store', $cert), $category)
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('question_categories', [
+            'certification_id' => $cert->id,
+            'slug' => 'technology',
+        ]);
+    }
+
+    public function test_assigned_coach_can_update_question_category(): void
+    {
+        $coach = User::factory()->coach()->create();
+        $cert = Certification::factory()->published()->create();
+        $this->assignCoach($coach, $cert);
+        $category = QuestionCategory::factory()->create([
+            'certification_id' => $cert->id,
+        ]);
+        $updateCategory = [
+            'name' => 'テクノロジー系',
+            'slug' => 'technology',
+            'sort_order' => 10,
+        ];
+
+        $this->actingAs($coach)
+            ->patch(route('admin.question-categories.update', $category), $updateCategory)
+            ->assertRedirect();
+
+        $this->assertDatabaseHas('question_categories', [
+            'name' => 'テクノロジー系',
+            'slug' => 'technology',
+            'sort_order' => 10,
+        ]);
+    }
+
+    public function test_assigned_coach_can_destroy_question_category(): void
+    {
+        $coach = User::factory()->coach()->create();
+        $cert = Certification::factory()->published()->create();
+        $this->assignCoach($coach, $cert);
+        $category = QuestionCategory::factory()->create([
+            'certification_id' => $cert->id,
+            'name' => 'テクノロジー系',
+            'slug' => 'technology',
+            'sort_order' => 10,
+        ]);
+
+        $this->actingAs($coach)
+            ->delete(route('admin.question-categories.destroy', $category))
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('question_categories', [
+            'name' => 'テクノロジー系',
+            'slug' => 'technology',
+            'sort_order' => 10,
+        ]);
+    }
 }
