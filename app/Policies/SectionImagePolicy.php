@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\UserRole;
-use App\Models\Certification;
 use App\Models\Section;
 use App\Models\SectionImage;
 use App\Models\User;
@@ -17,20 +16,39 @@ class SectionImagePolicy
 {
     public function create(User $auth, Section $section): bool
     {
-        return $this->canManage($auth, $section->chapter->part->certification);
+        return $this->sectionCanManage($auth, $section);
     }
 
     public function delete(User $auth, SectionImage $image): bool
     {
-        return $this->canManage($auth, $image->section->chapter->part->certification);
+        return $this->imageCanManage($auth, $image);
     }
 
-    private function canManage(User $auth, Certification $certification): bool
+    private function sectionCanManage(User $auth, Section $section): bool
     {
         return match ($auth->role) {
             UserRole::Admin => true,
-            UserRole::Coach => false,
+            UserRole::Coach => true && $this->sectionAssignedCoach($auth, $section),
             default => false,
         };
+    }
+
+    private function sectionAssignedCoach(User $coach, Section $section): bool
+    {
+        return $section->chapter->part->certification->coaches()->where('users.id', $coach->id)->exists();
+    }
+
+    private function imageCanManage(User $auth, SectionImage $image): bool
+    {
+        return match ($auth->role) {
+            UserRole::Admin => true,
+            UserRole::Coach => true && $this->imageAssignedCoach($auth, $image),
+            default => false,
+        };
+    }
+
+    private function imageAssignedCoach(User $coach, SectionImage $image): bool
+    {
+        return $image->section->chapter->part->certification->coaches()->where('users.id', $coach->id)->exists();
     }
 }
