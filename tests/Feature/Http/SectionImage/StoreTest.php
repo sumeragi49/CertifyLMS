@@ -5,6 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Http\SectionImage;
 
 use App\Models\Certification;
+use App\Models\Chapter;
+use App\Models\Part;
+use App\Models\Section;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -26,6 +29,37 @@ class StoreTest extends TestCase
         $file = UploadedFile::fake()->image('cover.png', 800, 600);
 
         $response = $this->actingAs($admin)
+            ->postJson(route('admin.sections.images.store', $section), [
+                'file' => $file,
+            ])
+            ->assertCreated()
+            ->assertJsonStructure(['id', 'url', 'alt_placeholder']);
+
+        $this->assertDatabaseHas('section_images', [
+            'section_id' => $section->id,
+            'mime_type' => 'image/png',
+        ]);
+
+        $payload = $response->json();
+        $path = ltrim(str_replace('/storage/', '', $payload['url']), '/');
+        Storage::disk('public')->assertExists($path);
+    }
+
+    public function test_assigned_coach_can_upload_image(): void
+    {
+        Storage::fake('public');
+
+        $coach = User::factory()->coach()->create();
+        $cert = Certification::factory()->published()->create();
+        $this->assignCoach($coach, $cert);
+        $part = Part::factory()->forCertification($cert)->draft()->create();
+        $category = $this->makeCategory($cert);
+        $chapter = Chapter::factory()->forPart($part)->published()->create();
+        $section = Section::factory()->forChapter($chapter)->draft()->create();
+
+        $file = UploadedFile::fake()->image('cover.png', 800, 600);
+
+        $response = $this->actingAs($coach)
             ->postJson(route('admin.sections.images.store', $section), [
                 'file' => $file,
             ])
