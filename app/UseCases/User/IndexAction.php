@@ -27,6 +27,10 @@ final class IndexAction
 
         $query->withTrashed();
 
+        if ($keyword === null && $role === null && $status === null) {
+            $query->where('status', '!=', 'withdrawn');
+        }
+
         if ($keyword !== null && $keyword !== '') {
             $query->where(function ($q) use ($keyword) {
                 $q->where('name', 'LIKE', "%{$keyword}%")
@@ -35,7 +39,8 @@ final class IndexAction
         }
 
         if ($role !== null) {
-            $query->where('role', $role->value);
+            $query->where('role', $role->value)
+                ->where('status', '!=', 'withdrawn');
         }
 
         if ($status !== null) {
