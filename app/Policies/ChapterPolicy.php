@@ -33,6 +33,7 @@ class ChapterPolicy
         return match ($auth->role) {
             UserRole::Admin => true,
             UserRole::Coach => true && $this->chapterAssignedCoach($auth, $chapter),
+            UserRole::Student => true && $this->chapterStudent($auth, $chapter),
             default => $chapter->status === ContentStatus::Published,
         };
     }
@@ -93,5 +94,10 @@ class ChapterPolicy
     private function chapterAssignedCoach(User $coach, Chapter $chapter): bool
     {
         return $chapter->part->certification->coaches()->where('users.id', $coach->id)->exists();
+    }
+
+    private function chapterStudent(User $student, Chapter $chapter): bool
+    {
+        return $chapter->part->certification->enrollments()->where('user_id', $student->id)->exists();
     }
 }
