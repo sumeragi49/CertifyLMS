@@ -7,6 +7,7 @@ namespace Tests\Unit\Policies;
 use App\Models\Certification;
 use App\Models\CertificationCoachAssignment;
 use App\Models\Chapter;
+use App\Models\Enrollment;
 use App\Models\Part;
 use App\Models\Section;
 use App\Models\User;
@@ -37,7 +38,14 @@ class SectionPolicyTest extends TestCase
     public function test_student_view_requires_full_published_chain(): void
     {
         $student = User::factory()->student()->create();
-        $publishedPart = Part::factory()->published()->create();
+        $certification = Certification::factory()->published()->create();
+        $enrollment = Enrollment::factory()->create([
+            'user_id' => $student->id,
+            'certification_id' => $certification->id,
+        ]);
+        $publishedPart = Part::factory()->published()->create([
+            'certification_id' => $certification->id,
+        ]);
         $publishedChapter = Chapter::factory()->for($publishedPart)->published()->create();
         $publishedSection = Section::factory()->for($publishedChapter)->published()->create();
 

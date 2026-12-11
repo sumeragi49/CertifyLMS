@@ -38,6 +38,10 @@ class SectionPolicy
             return true;
         }
 
+        if ($auth->role === UserRole::Student && $this->sectionStudent($auth, $section)) {
+            return true;
+        }
+
         return $section->status === ContentStatus::Published
             && $section->chapter->status === ContentStatus::Published
             && $section->chapter->part->status === ContentStatus::Published;
@@ -78,6 +82,11 @@ class SectionPolicy
         return $this->sectionCanManage($auth, $section);
     }
 
+    public function sectionView(User $auth, Section $section): bool
+    {
+        return $auth->role === UserRole::Student && $this->sectionStudent($auth, $section);
+    }
+
     private function chapterCanManage(User $auth, Chapter $chapter): bool
     {
         return match ($auth->role) {
@@ -104,5 +113,10 @@ class SectionPolicy
     private function sectionAssignedCoach(User $coach, Section $section): bool
     {
         return $section->chapter->part->certification->coaches()->where('users.id', $coach->id)->exists();
+    }
+
+    private function sectionStudent(User $student, Section $section): bool
+    {
+        return $section->chapter->part->certification->enrollments()->where('user_id', $student->id)->exists();
     }
 }

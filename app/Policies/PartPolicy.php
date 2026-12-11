@@ -33,6 +33,7 @@ class PartPolicy
         return match ($auth->role) {
             UserRole::Admin => true,
             UserRole::Coach => true && $this->certAssignedCoach($auth, $part->certification),
+            UserRole::Student => true && $this->partStudent($auth, $part),
             default => $part->status === ContentStatus::Published,
         };
     }
@@ -93,5 +94,10 @@ class PartPolicy
     private function partAssignedCoach(User $coach, Part $part): bool
     {
         return $part->certification->coaches()->where('users.id', $coach->id)->exists();
+    }
+
+    private function partStudent(User $student, Part $part): bool
+    {
+        return $part->certification->enrollments()->where('user_id', $student->id)->exists();
     }
 }

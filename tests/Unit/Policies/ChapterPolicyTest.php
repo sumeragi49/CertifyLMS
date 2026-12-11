@@ -7,6 +7,7 @@ namespace Tests\Unit\Policies;
 use App\Models\Certification;
 use App\Models\CertificationCoachAssignment;
 use App\Models\Chapter;
+use App\Models\Enrollment;
 use App\Models\Part;
 use App\Models\User;
 use App\Policies\ChapterPolicy;
@@ -61,10 +62,20 @@ class ChapterPolicyTest extends TestCase
         $this->assertFalse($policy->update($coach, $otherChapter));
     }
 
-    public function test_student_can_view_only_published_chapter(): void
+    public function test_student_can_view_only_enrollment_certification_chapter(): void
     {
         $student = User::factory()->student()->create();
-        $publishedChapter = Chapter::factory()->published()->create();
+        $certification = Certification::factory()->published()->create();
+        $enrollment = Enrollment::factory()->create([
+            'user_id' => $student->id,
+            'certification_id' => $certification->id,
+        ]);
+        $part = Part::factory()->create([
+            'certification_id' => $certification->id,
+        ]);
+        $publishedChapter = Chapter::factory()->published()->create([
+            'part_id' => $part->id,
+        ]);
         $draftChapter = Chapter::factory()->draft()->create();
         $policy = new ChapterPolicy;
 
