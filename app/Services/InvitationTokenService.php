@@ -48,6 +48,10 @@ final class InvitationTokenService
             return false;
         }
 
+        if ($user->last_login_at !== null) {
+            return false;
+        }
+
         return true;
     }
 }

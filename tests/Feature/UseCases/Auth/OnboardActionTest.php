@@ -279,4 +279,22 @@ class OnboardActionTest extends TestCase
             'password' => 'secret-pass',
         ]);
     }
+
+    public function test_throws_when_user_last_login_at_is_not_null(): void
+    {
+        $plan = $this->plan();
+        $admin = User::factory()->admin()->create();
+        $user = User::factory()->withPlan($plan)->create(['last_login_at' => now()]);
+        $invitation = Invitation::factory()
+            ->forUser($user)
+            ->pending()
+            ->create(['invited_by_user_id' => $admin->id]);
+
+        $this->expectException(InvalidInvitationTokenException::class);
+
+        app(OnboardAction::class)($invitation, [
+            'name' => '受講太郎',
+            'password' => 'secret-pass',
+        ]);
+    }
 }
