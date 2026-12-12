@@ -32,10 +32,11 @@ final class IndexAction
         }
 
         if ($keyword !== null && $keyword !== '') {
-            $query->where(function ($q) use ($keyword) {
-                $q->where('name', 'LIKE', "%{$keyword}%")
-                    ->orWhere('email', 'LIKE', "%{$keyword}%");
-            });
+            $query->where('status', '!=', 'withdrawn')
+                ->where(function ($q) use ($keyword) {
+                    $q->where('name', 'LIKE', "%{$keyword}%")
+                        ->orWhere('email', 'LIKE', "%{$keyword}%");
+                });
         }
 
         if ($role !== null) {
