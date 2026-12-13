@@ -38,6 +38,7 @@ class ChatUnreadCountService
 
         return ChatMessage::query()
             ->where('chat_room_id', $room->id)
+            ->where('sender_user_id', '!=', $user->id)
             ->when($member->last_read_at !== null, function ($q) use ($member): void {
                 $q->where('created_at', '>', $member->last_read_at);
             })
@@ -73,6 +74,7 @@ class ChatUnreadCountService
         }
 
         $counts = ChatMessage::query()
+            ->where('sender_user_id', '!=', $user->id)
             ->whereIn('chat_room_id', $members->pluck('chat_room_id')->all())
             ->where(function ($q) use ($members): void {
                 foreach ($members as $member) {
@@ -106,6 +108,9 @@ class ChatUnreadCountService
         return ChatRoom::query()
             ->whereHas('members', function ($q) use ($user): void {
                 $q->where('user_id', $user->id);
+            })
+            ->whereHas('messages', function ($q) use ($user): void {
+                $q->where('sender_user_id', '!=', $user->id);
             })
             ->whereExists(function ($q) use ($user): void {
                 $q->select(DB::raw(1))
