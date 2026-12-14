@@ -34,6 +34,23 @@ class ThreadPolicyTest extends TestCase
         $this->assertTrue($policy->unResolve($student, $qaThread));
     }
 
+    public function test_graduated_author_student_cannot_full_access(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $qaThread = QaThread::factory()->create([
+            'user_id' => $student->id,
+        ]);
+        $policy = new ThreadPolicy;
+
+        $this->assertFalse($policy->viewAny($student, $qaThread));
+        $this->assertFalse($policy->view($student, $qaThread));
+        $this->assertFalse($policy->create($student, $qaThread));
+        $this->assertFalse($policy->update($student, $qaThread));
+        $this->assertFalse($policy->delete($student, $qaThread));
+        $this->assertFalse($policy->resolve($student, $qaThread));
+        $this->assertFalse($policy->unResolve($student, $qaThread));
+    }
+
     public function test_coach_full_access(): void
     {
         $coach = User::factory()->coach()->create();

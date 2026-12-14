@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\ContentStatus;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\Certification;
 use App\Models\Part;
 use App\Models\User;
@@ -33,7 +34,8 @@ class PartPolicy
         return match ($auth->role) {
             UserRole::Admin => true,
             UserRole::Coach => true && $this->certAssignedCoach($auth, $part->certification),
-            UserRole::Student => true && $this->partStudent($auth, $part),
+            UserRole::Student => true && $this->partStudent($auth, $part) && $auth->status !== UserStatus::Graduated
+            && $part->status === ContentStatus::Published,
             default => $part->status === ContentStatus::Published,
         };
     }

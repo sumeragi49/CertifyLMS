@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\EnrollmentStatus;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\Certification;
 use App\Models\MockExam;
 use App\Models\User;
@@ -71,6 +72,10 @@ class MockExamPolicy
     public function take(User $auth, MockExam $mockExam): bool
     {
         if ($auth->role !== UserRole::Student) {
+            return false;
+        }
+
+        if ($auth->status === UserStatus::Graduated) {
             return false;
         }
 

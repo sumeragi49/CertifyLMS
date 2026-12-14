@@ -71,6 +71,16 @@ class MockExamPolicyTest extends TestCase
         $this->assertTrue($this->policy->take($student, $mockExam));
     }
 
+    public function test_learning_graduated_student_cannot_take_published_mock_exam(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $cert = Certification::factory()->published()->create();
+        Enrollment::factory()->for($student)->for($cert)->learning()->create();
+        $mockExam = MockExam::factory()->forCertification($cert)->published()->create();
+
+        $this->assertFalse($this->policy->take($student, $mockExam));
+    }
+
     public function test_passed_student_can_review_published_mock_exam(): void
     {
         $student = User::factory()->student()->create();

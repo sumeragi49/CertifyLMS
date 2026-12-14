@@ -33,6 +33,20 @@ class MeetingPolicyTest extends TestCase
         $this->assertFalse($policy->view($otherCoach, $meeting), '他コーチは view 不可');
     }
 
+    public function test_graduated_student_cannot_view_meeting(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $coach = User::factory()->coach()->create();
+        $student = User::factory()->student()->graduated()->create();
+        $otherCoach = User::factory()->coach()->create();
+        $meeting = Meeting::factory()->forCoach($coach)->forStudent($student)->reserved()->create();
+        $policy = new MeetingPolicy;
+
+        $this->assertFalse($policy->view($student, $meeting));
+        $this->assertFalse($policy->create($student));
+        $this->assertFalse($policy->cancel($student, $meeting));
+    }
+
     public function test_create_allowed_only_for_student(): void
     {
         $admin = User::factory()->admin()->create();

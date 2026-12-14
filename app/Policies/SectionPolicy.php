@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\ContentStatus;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\Chapter;
 use App\Models\Section;
 use App\Models\User;
@@ -30,21 +31,17 @@ class SectionPolicy
 
     public function view(User $auth, Section $section): bool
     {
-        if ($auth->role === UserRole::Admin) {
-            return true;
-        }
-
-        if ($auth->role === UserRole::Coach && $this->sectionAssignedCoach($auth, $section)) {
-            return true;
-        }
-
-        if ($auth->role === UserRole::Student && $this->sectionStudent($auth, $section)) {
-            return true;
-        }
-
-        return $section->status === ContentStatus::Published
-            && $section->chapter->status === ContentStatus::Published
-            && $section->chapter->part->status === ContentStatus::Published;
+        return match ($auth->role) {
+            UserRole::Admin => true,
+            UserRole::Coach => true && $this->sectionAssignedCoach($auth, $section),
+            UserRole::Student => true
+                && $this->sectionStudent($auth, $section)
+                && $auth->status !== UserStatus::Graduated
+                && $section->status === ContentStatus::Published
+                && $section->chapter->status === ContentStatus::Published
+                && $section->chapter->part->status === ContentStatus::Published,
+            default => false,
+        };
     }
 
     public function create(User $auth, Chapter $chapter): bool

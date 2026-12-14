@@ -24,6 +24,8 @@ class MockExamCatalogController extends Controller
 {
     public function index(Enrollment $enrollment, IndexAction $action): View
     {
+        $this->authorize('view', $enrollment);
+
         $this->ensureEnrollmentBelongsToStudent($enrollment);
 
         $mockExams = $action($enrollment);

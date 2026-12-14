@@ -83,6 +83,25 @@ class ChapterPolicyTest extends TestCase
         $this->assertFalse($policy->view($student, $draftChapter));
     }
 
+    public function test_graduated_student_cannot_view_only_enrollment_certification_chapter(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $certification = Certification::factory()->published()->create();
+        $enrollment = Enrollment::factory()->create([
+            'user_id' => $student->id,
+            'certification_id' => $certification->id,
+        ]);
+        $part = Part::factory()->create([
+            'certification_id' => $certification->id,
+        ]);
+        $publishedChapter = Chapter::factory()->published()->create([
+            'part_id' => $part->id,
+        ]);
+        $policy = new ChapterPolicy;
+
+        $this->assertFalse($policy->view($student, $publishedChapter));
+    }
+
     public function test_student_cannot_manage(): void
     {
         $student = User::factory()->student()->create();

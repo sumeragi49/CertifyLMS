@@ -31,6 +31,20 @@ class ReplyPolicyTest extends TestCase
         $this->assertTrue($policy->delete($student, $qaReply));
     }
 
+    public function test_graduated_author_student_full_access(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $qaReply = QaReply::factory()->create([
+            'user_id' => $student->id,
+        ]);
+        $policy = new ReplyPolicy;
+
+        $this->assertFalse($policy->view($student, $qaReply));
+        $this->assertFalse($policy->create($student, $qaReply));
+        $this->assertFalse($policy->update($student, $qaReply));
+        $this->assertFalse($policy->delete($student, $qaReply));
+    }
+
     public function test_coach_full_access(): void
     {
         $coach = User::factory()->coach()->create();
