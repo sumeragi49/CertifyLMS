@@ -38,7 +38,7 @@ class ChatRoomPolicyTest extends TestCase
         $this->assertFalse($policy->view($other, $room));
     }
 
-    public function test_graduated_member_cannot_view_but_non_member_cannot(): void
+    public function test_graduated_member_cannot_view_chat_room(): void
     {
         $student = User::factory()->student()->graduated()->create();
         $other = User::factory()->student()->inProgress()->create();

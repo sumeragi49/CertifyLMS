@@ -75,7 +75,7 @@ class PartPolicyTest extends TestCase
         $this->assertFalse($policy->update($student, $publishedPart));
     }
 
-    public function test_graduated_student_cannot_see_view_published_full_chain(): void
+    public function test_graduated_student_cannot_see_view_part(): void
     {
         $student = User::factory()->student()->graduated()->create();
         $certification = Certification::factory()->published()->create();
