@@ -74,4 +74,20 @@ class PartPolicyTest extends TestCase
         $this->assertFalse($policy->view($student, $draftPart));
         $this->assertFalse($policy->update($student, $publishedPart));
     }
+
+    public function test_graduated_student_cannot_see_view_part(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $certification = Certification::factory()->published()->create();
+        $enrollment = Enrollment::factory()->create([
+            'user_id' => $student->id,
+            'certification_id' => $certification->id,
+        ]);
+        $publishedPart = Part::factory()->published()->create([
+            'certification_id' => $certification->id,
+        ]);
+        $policy = new PartPolicy;
+
+        $this->assertFalse($policy->view($student, $publishedPart));
+    }
 }

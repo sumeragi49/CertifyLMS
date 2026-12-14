@@ -59,6 +59,25 @@ class SectionPolicyTest extends TestCase
         $this->assertFalse($policy->view($student, $sectionUnderDraftPart), '親階層に draft があれば閲覧不可');
     }
 
+    public function test_graduated_student_cannot_see_view_section(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $certification = Certification::factory()->published()->create();
+        $enrollment = Enrollment::factory()->create([
+            'user_id' => $student->id,
+            'certification_id' => $certification->id,
+        ]);
+        $publishedPart = Part::factory()->published()->create([
+            'certification_id' => $certification->id,
+        ]);
+        $publishedChapter = Chapter::factory()->for($publishedPart)->published()->create();
+        $publishedSection = Section::factory()->for($publishedChapter)->published()->create();
+
+        $policy = new SectionPolicy;
+
+        $this->assertFalse($policy->view($student, $publishedSection), 'すべて Published なら閲覧可');
+    }
+
     public function test_coach_can_manage_assigned_certification(): void
     {
         $coach = User::factory()->coach()->create();

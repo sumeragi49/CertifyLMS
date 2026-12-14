@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\ChatMember;
 use App\Models\ChatRoom;
 use App\Models\User;
@@ -32,6 +33,10 @@ class ChatRoomPolicy
             return true;
         }
 
+        if ($user->status !== UserStatus::Graduated) {
+            return true;
+        }
+
         return ChatMember::query()
             ->where('chat_room_id', $room->id)
             ->where('user_id', $user->id)
@@ -41,6 +46,10 @@ class ChatRoomPolicy
     public function sendMessage(User $user, ChatRoom $room): bool
     {
         if ($user->role === UserRole::Admin) {
+            return false;
+        }
+
+        if ($user->role === UserRole::Student && $user->status === UserStatus::Graduated) {
             return false;
         }
 

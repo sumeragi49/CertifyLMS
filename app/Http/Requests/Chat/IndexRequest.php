@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests\Chat;
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -20,6 +21,7 @@ class IndexRequest extends FormRequest
         $role = $this->user()?->role;
 
         return $role === UserRole::Student
+            && $this->user()?->status !== UserStatus::Graduated
             || $role === UserRole::Coach
             || $role === UserRole::Admin;
     }

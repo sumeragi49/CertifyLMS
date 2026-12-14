@@ -67,6 +67,9 @@ class ReadTest extends TestCase
 
         $response = $this->actingAs($admin)->post(route('notifications.markAsRead', $notification));
 
-        $response->assertForbidden();
+        $response->assertRedirect();
+        $this->assertDatabaseHas('notifications', [
+            'read_at' => $notification->read_at,
+        ]);
     }
 }

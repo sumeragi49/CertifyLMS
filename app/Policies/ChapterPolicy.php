@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\ContentStatus;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\Chapter;
 use App\Models\Part;
 use App\Models\User;
@@ -33,7 +34,8 @@ class ChapterPolicy
         return match ($auth->role) {
             UserRole::Admin => true,
             UserRole::Coach => true && $this->chapterAssignedCoach($auth, $chapter),
-            UserRole::Student => true && $this->chapterStudent($auth, $chapter),
+            UserRole::Student => true && $this->chapterStudent($auth, $chapter) && $auth->status !== UserStatus::Graduated
+            && $chapter->status === ContentStatus::Published,
             default => $chapter->status === ContentStatus::Published,
         };
     }

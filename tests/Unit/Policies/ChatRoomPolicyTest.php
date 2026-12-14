@@ -38,6 +38,18 @@ class ChatRoomPolicyTest extends TestCase
         $this->assertFalse($policy->view($other, $room));
     }
 
+    public function test_graduated_member_cannot_view_chat_room(): void
+    {
+        $student = User::factory()->student()->graduated()->create();
+        $other = User::factory()->student()->inProgress()->create();
+        $room = ChatRoom::factory()->for(Enrollment::factory())->create();
+        ChatMember::factory()->create(['chat_room_id' => $room->id, 'user_id' => $student->id]);
+
+        $policy = new ChatRoomPolicy;
+        $this->assertFalse($policy->sendMessage($student, $room));
+        $this->assertFalse($policy->view($other, $room));
+    }
+
     public function test_admin_cannot_send_message(): void
     {
         $admin = User::factory()->admin()->inProgress()->create();

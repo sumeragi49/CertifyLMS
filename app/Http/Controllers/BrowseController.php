@@ -56,7 +56,7 @@ class BrowseController extends Controller
 
     public function showSection(Section $section, ShowSectionAction $action): View
     {
-        $this->authorize('sectionView', $section);
+        $this->authorize('view', $section);
 
         return view('learning.sections.show', $action($section, auth()->user()));
     }

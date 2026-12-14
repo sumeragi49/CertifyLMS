@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\QaReply;
 use App\Models\User;
 
@@ -15,7 +16,7 @@ class ReplyPolicy
      */
     public function view(User $user, QaReply $reply): bool
     {
-        return $user->id === $reply->user_id;
+        return $user->id === $reply->user_id && $user->status !== UserStatus::Graduated;
     }
 
     /**
@@ -23,7 +24,11 @@ class ReplyPolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, [UserRole::Coach, UserRole::Student], true);
+        return match ($user->role) {
+            UserRole::Coach => true,
+            UserRole::Student => true && $user->status !== UserStatus::Graduated,
+            default => false,
+        };
     }
 
     /**
@@ -31,7 +36,7 @@ class ReplyPolicy
      */
     public function update(User $user, QaReply $reply): bool
     {
-        return $user->id === $reply->user_id;
+        return $user->id === $reply->user_id && $user->status !== UserStatus::Graduated;
     }
 
     /**
@@ -39,6 +44,6 @@ class ReplyPolicy
      */
     public function delete(User $user, QaReply $reply): bool
     {
-        return $user->id === $reply->user_id || in_array($user->role, [UserRole::Admin], true);
+        return $user->id === $reply->user_id && $user->status !== UserStatus::Graduated || in_array($user->role, [UserRole::Admin], true);
     }
 }

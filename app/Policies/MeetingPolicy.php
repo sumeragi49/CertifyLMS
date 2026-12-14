@@ -6,6 +6,7 @@ namespace App\Policies;
 
 use App\Enums\MeetingStatus;
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\Meeting;
 use App\Models\User;
 
@@ -30,13 +31,13 @@ class MeetingPolicy
         return match ($user->role) {
             UserRole::Admin => true,
             UserRole::Coach => $meeting->coach_id === $user->id,
-            UserRole::Student => $meeting->student_id === $user->id,
+            UserRole::Student => $meeting->student_id === $user->id && $user->status !== UserStatus::Graduated,
         };
     }
 
     public function create(User $user): bool
     {
-        return $user->role === UserRole::Student;
+        return $user->role === UserRole::Student && $user->status !== UserStatus::Graduated;
     }
 
     public function cancel(User $user, Meeting $meeting): bool
@@ -45,8 +46,7 @@ class MeetingPolicy
             return false;
         }
 
-        return $meeting->student_id === $user->id
-            || $meeting->coach_id === $user->id;
+        return $meeting->student_id === $user->id && $user->status !== UserStatus::Graduated || $meeting->coach_id === $user->id;
     }
 
     public function upsertMemo(User $user, Meeting $meeting): bool

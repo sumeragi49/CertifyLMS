@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Models\QaThread;
 use App\Models\User;
 
@@ -16,7 +17,12 @@ class ThreadPolicy
     public function viewAny(User $user): bool
     {
         // return $user->role === UserRole::Student;
-        return in_array($user->role, [UserRole::Admin, UserRole::Student, UserRole::Coach], true);
+        return match ($user->role) {
+            UserRole::Admin => true,
+            UserRole::Coach => true,
+            UserRole::Student => true && $user->status !== UserStatus::Graduated,
+            default => false,
+        };
     }
 
     /**
@@ -24,7 +30,12 @@ class ThreadPolicy
      */
     public function view(User $user): bool
     {
-        return in_array($user->role, [UserRole::Admin, UserRole::Coach, UserRole::Student], true);
+        return match ($user->role) {
+            UserRole::Admin => true,
+            UserRole::Coach => true,
+            UserRole::Student => true && $user->status !== UserStatus::Graduated,
+            default => false,
+        };
     }
 
     /**
@@ -32,7 +43,12 @@ class ThreadPolicy
      */
     public function create(User $user): bool
     {
-        return in_array($user->role, [UserRole::Student], true);
+        return match ($user->role) {
+            UserRole::Admin => true,
+            UserRole::Coach => true,
+            UserRole::Student => true && $user->status !== UserStatus::Graduated,
+            default => false,
+        };
     }
 
     /**
@@ -40,7 +56,7 @@ class ThreadPolicy
      */
     public function update(User $user, QaThread $thread): bool
     {
-        return $user->id === $thread->user_id;
+        return $user->id === $thread->user_id && $user->status !== UserStatus::Graduated;
     }
 
     /**
@@ -48,7 +64,7 @@ class ThreadPolicy
      */
     public function delete(User $user, QaThread $thread): bool
     {
-        return $user->id === $thread->user_id || in_array($user->role, [UserRole::Admin], true);
+        return $user->id === $thread->user_id && $user->status !== UserStatus::Graduated || in_array($user->role, [UserRole::Admin], true);
     }
 
     /**
@@ -56,7 +72,7 @@ class ThreadPolicy
      */
     public function resolve(User $user, QaThread $thread): bool
     {
-        return $user->id === $thread->user_id;
+        return $user->id === $thread->user_id && $user->status !== UserStatus::Graduated;
     }
 
     /**
@@ -64,6 +80,6 @@ class ThreadPolicy
      */
     public function unResolve(User $user, QaThread $thread): bool
     {
-        return $user->id === $thread->user_id;
+        return $user->id === $thread->user_id && $user->status !== UserStatus::Graduated;
     }
 }
