@@ -42,6 +42,7 @@ final class FetchCoachDashboardAction
         $coachingCertificationIds = $coach->coachingCertificationIds();
 
         $assignedEnrollments = Enrollment::query()
+            ->with('certification', 'user')
             ->withMax('learningSessions as last_activity_at', 'started_at')
             ->whereIn('certification_id', $coachingCertificationIds)
             ->whereIn('status', [EnrollmentStatus::Learning, EnrollmentStatus::Passed])
