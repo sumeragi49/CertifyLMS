@@ -538,6 +538,15 @@ Route::middleware(['auth', 'role:coach'])->prefix('coach')->name('coach.')->grou
 });
 
 // ============================================================
+// コーチ専用 —  google calendarとの連携
+// ============================================================
+Route::middleware(['auth', 'role:coach', 'active-learning'])->group(function () {
+    Route::get('/settings/google-calendar/connect', [MeetingController::class, 'connect'])->name('settings.google-calendar.redirect');
+    Route::get('/settings/google-calendar/callback',[MeetingController::class, 'callback'])->name('settings.google-calendar.redirect');
+    Route::delete('/settings/google-calendar',[MeetingController::class, 'destroy'])->name('settings.google-calendar.redirect');
+});
+
+// ============================================================
 // コーチ専用ルート — 面談可能時間枠の編集
 // ============================================================
 Route::middleware(['auth', 'role:coach'])
@@ -548,6 +557,7 @@ Route::middleware(['auth', 'role:coach'])
         Route::post('/', [SettingsAvailabilityController::class, 'store'])->name('store');
         Route::patch('{availability}', [SettingsAvailabilityController::class, 'update'])->name('update');
         Route::delete('{availability}', [SettingsAvailabilityController::class, 'destroy'])->name('destroy');
+
     });
 
 // ============================================================
