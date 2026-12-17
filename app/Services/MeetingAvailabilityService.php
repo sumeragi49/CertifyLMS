@@ -28,18 +28,43 @@ final class MeetingAvailabilityService
      *
      * @return Collection<int, array{slot_start: Carbon, slot_end: Carbon, available_coach_count: int}>
      */
+    public function __construct(
+        private readonly GoogleCalendarService $googleCalendarService,
+    ) {}
+
     public function slotsForCertification(Certification $certification, Carbon $date): Collection
     {
-        $dayStart = $date->copy()->startOfDay();
-        $dayEnd = $date->copy()->endOfDay();
+        $tz = 'Asia/Tokyo';
+        $dayStart = $date->copy()->setTimezone($tz)->startOfDay();
+        $dayEnd = $date->copy()->setTimezone($tz)->endOfDay();
         $dayOfWeek = $date->dayOfWeek;
 
-        $coaches = $certification->coaches()->get();
+        $coaches = $certification->coaches()->with('googleCredential')->get();
         if ($coaches->isEmpty()) {
             return collect();
         }
 
         $coachIds = $coaches->pluck('id')->all();
+
+        $googleBusyByCoach = [];
+        $rangeStart = CarbonImmutable::instance($dayStart);
+        $rangeEnd = CarbonImmutable::instance($dayEnd);
+
+        foreach ($coaches as $coach) {
+            $googleBusyByCoach[$coach->id] = [];
+
+            if ($coach->googleCredential) {
+                try {
+                    $googleBusyByCoach[$coach->id] = $this->googleCalendarService->getBusyIntervals(
+                        $coach,
+                        $rangeStart,
+                        $rangeEnd
+                    );
+                } catch (\Throwable $e) {
+                    report($e);
+                }
+            }
+        }
 
         $availabilities = CoachAvailability::query()
             ->whereIn('coach_id', $coachIds)
@@ -62,15 +87,23 @@ final class MeetingAvailabilityService
         $slotCounts = [];
 
         foreach ($availabilities as $availability) {
-            $slot = Carbon::parse($date->format('Y-m-d').' '.$availability->start_time);
-            $end = Carbon::parse($date->format('Y-m-d').' '.$availability->end_time);
+            $slot = Carbon::parse($date->format('Y-m-d').' '.$availability->start_time, $tz);
+            $end = Carbon::parse($date->format('Y-m-d').' '.$availability->end_time, $tz);
+            $coachId = $availability->coach_id;
+            $booked = $bookedByCoach[$coachId] ?? [];
+            $googleBusy = $googleBusyByCoach[$coachId] ?? [];
 
             while ($slot->copy()->addHour() <= $end) {
                 $slotKey = $slot->format('H:i');
-                $coachId = $availability->coach_id;
-                $booked = $bookedByCoach[$coachId] ?? [];
+                $slotEnd = $slot->copy()->addHour();
 
-                if (! in_array($slotKey, $booked, true)) {
+                $isBookedInApp = in_array($slotKey, $booked, true);
+
+                $isBusyOnGoogle = collect($googleBusy)->contains(
+                    fn (array $busy) => $slot->lt($busy['end']) && $slotEnd->gt($busy['start'])
+                );
+
+                if (! $isBookedInApp && ! $isBusyOnGoogle) {
                     $slotCounts[$slotKey] = ($slotCounts[$slotKey] ?? 0) + 1;
                 }
 
@@ -80,8 +113,8 @@ final class MeetingAvailabilityService
 
         ksort($slotCounts);
 
-        return collect($slotCounts)->map(function (int $count, string $time) use ($date) {
-            $start = Carbon::parse($date->format('Y-m-d').' '.$time);
+        return collect($slotCounts)->map(function (int $count, string $time) use ($date, $tz) {
+            $start = Carbon::parse($date->format('Y-m-d').' '.$time, $tz);
 
             return [
                 'slot_start' => $start,
@@ -99,6 +132,7 @@ final class MeetingAvailabilityService
      */
     public function validateSlot(Certification $certification, Carbon $scheduledAt): void
     {
+        $scheduledAtJst = $scheduledAt->copy()->setTimezone('Asia/Tokyo');
         $slots = $this->slotsForCertification($certification, $scheduledAt->copy()->startOfDay());
 
         $matched = $slots->contains(

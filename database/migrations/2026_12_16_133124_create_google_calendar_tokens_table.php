@@ -16,8 +16,10 @@ return new class extends Migration
             $table->foreignUlid('user_id')
                 ->constrained('users')
                 ->restrictOnDelete();
+            $table->text('calendar_id')->nullable();
             $table->text('access_token')->nullable();
             $table->text('refresh_token')->nullable();
+            $table->timestamp('connected_at');
             $table->timestamps();
         });
     }
