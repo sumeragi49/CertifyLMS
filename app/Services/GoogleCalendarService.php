@@ -8,6 +8,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Google\Client;
 use Google\Service\Calendar;
+use Google\Service\Calendar\Event;
 
 class GoogleCalendarService
 {
@@ -106,5 +107,35 @@ class GoogleCalendarService
         }
 
         return $client;
+    }
+
+    public function createEvent(
+        User $user,
+        string $title,
+        Carbon $start,
+        Carbon $end,
+        ?string $description = null
+    ): string {
+        $client = $this->clientForUser($user);
+        $service = new Calendar($client);
+
+        $calendarId = $user->googleCredential->calendar_id ?? 'primary';
+
+        $event = new Event([
+            'summary'     => $title,
+            'description' => $description,
+            'start'       => [
+                'dateTime' => $start->toRfc3339String(),
+                'timeZone' => 'Asia/Tokyo',
+            ],
+            'end'         => [
+                'dateTime' => $end->toRfc3339String(),
+                'timeZone' => 'Asia/Tokyo',
+            ],
+        ]);
+
+        $createdEvent = $service->events->insert($calendarId, $event);
+
+        return $createdEvent->getId();
     }
 }

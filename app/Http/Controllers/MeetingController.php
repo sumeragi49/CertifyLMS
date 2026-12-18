@@ -23,6 +23,7 @@ use App\Models\Meeting;
 use App\Models\MeetingMemo;
 use App\Models\User;
 use App\Services\CoachMeetingLoadService;
+use App\Services\GoogleCalendarService;
 use App\Services\MeetingAvailabilityService;
 use App\Services\MeetingQuotaService;
 use App\UseCases\MeetingQuota\ConsumeQuotaAction;
@@ -33,6 +34,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 use Illuminate\View\View;
 
 /**
@@ -169,6 +172,7 @@ class MeetingController extends Controller
         CoachMeetingLoadService $coachLoadService,
         MeetingQuotaService $quotaService,
         ConsumeQuotaAction $consumeAction,
+        GoogleCalendarService $calendarService,
     ): RedirectResponse {
         $scheduledAt = Carbon::parse($request->validated('scheduled_at'));
         $topic = $request->validated('topic');
@@ -183,6 +187,7 @@ class MeetingController extends Controller
             $coachLoadService,
             $quotaService,
             $consumeAction,
+            $calendarService,
         ) {
             if ($quotaService->remaining($student) < 1) {
                 throw new InsufficientMeetingQuotaException;
@@ -208,15 +213,41 @@ class MeetingController extends Controller
                     'meeting_url_snapshot' => $coach->meeting_url,
                 ]);
             } catch (UniqueConstraintViolationException $e) {
-                // 同時刻に他受講生が先行予約した race condition: UNIQUE(coach_id, scheduled_at) で弾かれた
                 throw new MeetingNoAvailableCoachException($e);
             }
 
             $transaction = ($consumeAction)($student, $meeting->id);
             $meeting->update(['meeting_quota_transaction_id' => $transaction->id]);
 
-            DB::afterCommit(function () use ($meeting): void {
+            DB::afterCommit(function () use ($meeting, $coach, $topic, $calendarService): void {
                 broadcast(new MeetingReserved($meeting->load('student')))->toOthers();
+
+                if ($coach && $coach->googleCredential) {
+                    try {
+                        $start = Carbon::parse($meeting->scheduled_at)->timezone('Asia/Tokyo');
+                        $end = $start->copy()->addHour();
+                        $title = '面談: ' . ($meeting->student->name ?? '受講生');
+
+                        $description = collect([
+                            $topic ? "相談内容: {$topic}" : null,
+                            $meeting->meeting_url_snapshot ? "面談URL: {$meeting->meeting_url_snapshot}" : null,
+                        ])->filter()->implode("\n");
+
+                        $calendarService->createEvent(
+                            user: $coach,
+                            title: $title,
+                            start: $start,
+                            end: $end,
+                            description: $description ?: 'アプリから予約された面談です。'
+                        );
+                    } catch (Throwable $e) {
+                        Log::error('Googleカレンダーへの予定登録に失敗しました', [
+                            'meeting_id' => $meeting->id,
+                            'coach_id'   => $coach->id,
+                            'error'      => $e->getMessage(),
+                        ]);
+                    }
+                }
             });
 
             return $meeting->fresh();
