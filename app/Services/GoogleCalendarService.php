@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Google\Client;
 use Google\Service\Calendar;
 use Google\Service\Calendar\Event;
+use RuntimeException;
 
 class GoogleCalendarService
 {
@@ -43,6 +44,20 @@ class GoogleCalendarService
 
     public function getEvents(User $user, Carbon $start, Carbon $end): array
     {
+        if (app()->isLocal() && $user->googleCredential?->access_token === 'dummy_access_token') {
+            $dummyEvent = new \Google\Service\Calendar\Event([
+                'id'      => 'dummy-event-1',
+                'summary' => '【テスト】Googleカレンダー予定',
+                'start'   => ['dateTime' => $start->copy()->addDays(1)->setTime(13, 0)->toRfc3339String()],
+                'end'     => ['dateTime' => $start->copy()->addDays(1)->setTime(14, 0)->toRfc3339String()],
+            ]);
+
+            return [$dummyEvent];
+        }
+
+        // 以降は通常の Google API 通信処理...
+        $client = $this->clientForUser($user);
+
         // ユーザーのトークンがセットされたGoogle\Clientを取得
         $client = $this->clientForUser($user);
         $service = new Calendar($client);
