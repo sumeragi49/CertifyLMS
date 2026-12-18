@@ -42,6 +42,7 @@ class Meeting extends Model
         'meeting_quota_transaction_id',
         'notification_eve_at',
         'notification_one_hour_before_at',
+        'google_event_id',
     ];
 
     protected $casts = [

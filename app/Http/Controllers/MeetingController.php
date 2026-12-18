@@ -213,6 +213,7 @@ class MeetingController extends Controller
                     'meeting_url_snapshot' => $coach->meeting_url,
                 ]);
             } catch (UniqueConstraintViolationException $e) {
+                // 同時刻に他受講生が先行予約した race condition: UNIQUE(coach_id, scheduled_at) で弾かれた
                 throw new MeetingNoAvailableCoachException($e);
             }
 
@@ -233,14 +234,18 @@ class MeetingController extends Controller
                             $meeting->meeting_url_snapshot ? "面談URL: {$meeting->meeting_url_snapshot}" : null,
                         ])->filter()->implode("\n");
 
-                        $calendarService->createEvent(
+                        $googleEventId = $calendarService->createEvent(
                             user: $coach,
                             title: $title,
                             start: $start,
                             end: $end,
-                            description: $description ?: 'アプリから予約された面談です。'
+                            description: $meeting->notes ?? 'アプリから予約された面談です。'
                         );
+
+                        $meeting->update(['google_event_id' => $googleEventId]);
+
                     } catch (Throwable $e) {
+            // Google APIの通信エラー等で面談予約自体をロールバックさせない場合はログ記録のみにする
                         Log::error('Googleカレンダーへの予定登録に失敗しました', [
                             'meeting_id' => $meeting->id,
                             'coach_id'   => $coach->id,
@@ -265,10 +270,14 @@ class MeetingController extends Controller
     public function cancel(
         Meeting $meeting,
         RefundQuotaAction $refundAction,
+        GoogleCalendarService $calendarService,
     ): RedirectResponse {
         $this->authorize('cancel', $meeting);
 
+        $googleEventId = $meeting->google_event_id;
         $actor = auth()->user();
+
+        $coach = $meeting->coach;
 
         DB::transaction(function () use ($meeting, $actor, $refundAction) {
             $locked = Meeting::query()->whereKey($meeting->id)->lockForUpdate()->first();
@@ -289,8 +298,22 @@ class MeetingController extends Controller
             ]);
         });
 
-        DB::afterCommit(function () use ($meeting): void {
+        DB::afterCommit(function () use ($meeting, $coach, $googleEventId, $calendarService): void {
             broadcast(new MeetingCancelReserved($meeting->load('student', 'coach')))->toOthers();
+
+            if ($coach && $coach->googleCredential && $googleEventId) {
+                try {
+                    $calendarService->deleteEvent($coach, $googleEventId);
+                } catch (Throwable $e) {
+                    // すでにGoogle側で削除済み(404/410)の場合や通信エラー時はログ記録のみ行う
+                    Log::error('Googleカレンダーの予定削除に失敗しました', [
+                        'meeting_id'      => $meeting->id,
+                        'coach_id'        => $coach->id,
+                        'google_event_id' => $googleEventId,
+                        'error'           => $e->getMessage(),
+                    ]);
+                }
+            }
         });
 
         return redirect()

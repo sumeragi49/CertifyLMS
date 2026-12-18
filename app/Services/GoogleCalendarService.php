@@ -138,4 +138,14 @@ class GoogleCalendarService
 
         return $createdEvent->getId();
     }
+
+    public function deleteEvent(User $user, string $eventId): void
+{
+    $client = $this->clientForUser($user);
+    $service = new Calendar($client);
+
+    $calendarId = $user->googleCredential->calendar_id ?? 'primary';
+
+    $service->events->delete($calendarId, $eventId);
+}
 }
