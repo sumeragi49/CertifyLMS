@@ -1,15 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
+use App\Models\GoogleCalendarToken;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Carbon\Carbon;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Model>
+ * @extends Factory<GoogleCalendarToken>
  */
-class GoogleCalendarRelationCoachFactory extends Factory
+class GoogleCalendarTokenFactory extends Factory
 {
     /**
      * Define the model's default state.

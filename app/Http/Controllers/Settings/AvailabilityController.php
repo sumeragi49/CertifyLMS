@@ -32,7 +32,7 @@ class AvailabilityController extends Controller
 
         $result = $action($user, $googleCalendarService);
 
-        //dd($result);
+        // dd($result);
 
         return view('settings.availability', [
             'user' => $user,

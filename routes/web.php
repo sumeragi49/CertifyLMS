@@ -543,8 +543,8 @@ Route::middleware(['auth', 'role:coach'])->prefix('coach')->name('coach.')->grou
 // ============================================================
 Route::middleware(['auth', 'role:coach', 'active-learning'])->group(function () {
     Route::get('/settings/google-calendar/connect', [GoogleCalendarConnectController::class, 'connect'])->name('settings.google-calendar.redirect');
-    Route::get('/settings/google-calendar/callback',[GoogleCalendarConnectController::class, 'callback'])->name('settings.google-calendar.callback');
-    Route::delete('/settings/google-calendar',[GoogleCalendarConnectController::class, 'disconnect'])->name('settings.google-calendar.destroy');
+    Route::get('/settings/google-calendar/callback', [GoogleCalendarConnectController::class, 'callback'])->name('settings.google-calendar.callback');
+    Route::delete('/settings/google-calendar', [GoogleCalendarConnectController::class, 'disconnect'])->name('settings.google-calendar.destroy');
 });
 
 // ============================================================

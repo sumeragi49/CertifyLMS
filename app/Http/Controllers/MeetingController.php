@@ -35,8 +35,8 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Throwable;
 use Illuminate\View\View;
+use Throwable;
 
 /**
  * 1on1 面談予約 (Meeting) の HTTP エントリポイント。
@@ -227,7 +227,7 @@ class MeetingController extends Controller
                     try {
                         $start = Carbon::parse($meeting->scheduled_at)->timezone('Asia/Tokyo');
                         $end = $start->copy()->addHour();
-                        $title = '面談: ' . ($meeting->student->name ?? '受講生');
+                        $title = '面談: '.($meeting->student->name ?? '受講生');
 
                         $description = collect([
                             $topic ? "相談内容: {$topic}" : null,
@@ -245,11 +245,11 @@ class MeetingController extends Controller
                         $meeting->update(['google_event_id' => $googleEventId]);
 
                     } catch (Throwable $e) {
-            // Google APIの通信エラー等で面談予約自体をロールバックさせない場合はログ記録のみにする
+                        // Google APIの通信エラー等で面談予約自体をロールバックさせない場合はログ記録のみにする
                         Log::error('Googleカレンダーへの予定登録に失敗しました', [
                             'meeting_id' => $meeting->id,
-                            'coach_id'   => $coach->id,
-                            'error'      => $e->getMessage(),
+                            'coach_id' => $coach->id,
+                            'error' => $e->getMessage(),
                         ]);
                     }
                 }
@@ -307,10 +307,10 @@ class MeetingController extends Controller
                 } catch (Throwable $e) {
                     // すでにGoogle側で削除済み(404/410)の場合や通信エラー時はログ記録のみ行う
                     Log::error('Googleカレンダーの予定削除に失敗しました', [
-                        'meeting_id'      => $meeting->id,
-                        'coach_id'        => $coach->id,
+                        'meeting_id' => $meeting->id,
+                        'coach_id' => $coach->id,
                         'google_event_id' => $googleEventId,
-                        'error'           => $e->getMessage(),
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }

@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Models\GoogleCalendarToken;
 use App\Services\GoogleCalendarService;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class GoogleCalendarConnectController extends Controller
@@ -16,6 +17,7 @@ class GoogleCalendarConnectController extends Controller
     public function connect()
     {
         $client = $this->calendarService->execute();
+
         return redirect()->away($client->createAuthUrl());
     }
 
