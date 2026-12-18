@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Availability\StoreRequest;
 use App\Http\Requests\Availability\UpdateRequest;
 use App\Models\CoachAvailability;
+use App\Services\GoogleCalendarService;
 use App\UseCases\Availability\DestroyAction;
 use App\UseCases\Availability\IndexAction;
 use App\UseCases\Availability\StoreAction;
@@ -25,13 +26,17 @@ use Illuminate\View\View;
  */
 class AvailabilityController extends Controller
 {
-    public function index(Request $request, IndexAction $action): View
+    public function index(Request $request, IndexAction $action, GoogleCalendarService $googleCalendarService): View
     {
         $user = $request->user();
 
+        $result = $action($user, $googleCalendarService);
+
+        // dd($result);
+
         return view('settings.availability', [
             'user' => $user,
-            'availabilities' => $action($user),
+            'availabilities' => $result,
         ]);
     }
 
@@ -49,6 +54,12 @@ class AvailabilityController extends Controller
         UpdateRequest $request,
         UpdateAction $action,
     ): RedirectResponse {
+        if ((int) $availability === -1 || $availability === 'google') {
+            return back()->with('error', 'Googleカレンダーの予定は更新できません。');
+        }
+
+        $coachAvailability = CoachAvailability::findOrFail($availability);
+
         $action($availability, $request->validated());
 
         return redirect()

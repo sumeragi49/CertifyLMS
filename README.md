@@ -143,3 +143,32 @@ sail bin pint --test     # 整形漏れの確認（CI 相当のチェック）
 - `PUSHER_*` — チャットのリアルタイム配信に使用します。有効にする場合は Pusher のキーを取得して設定し、`BROADCAST_DRIVER=pusher` に変更してください。未設定（既定の `BROADCAST_DRIVER=log`）でもメッセージの送受信自体は動作し、相手画面へのリアルタイム反映のみ行われません
 
 新しい環境変数やセットアップ手順を追加した場合は、`.env.example` と本 README に追記し、チームの誰でも環境を再現できる状態を保ってください。
+
+## Google Calendarとの連携
+
+Google Cloud APIsへアクセス->「コンソール」->「プロジェクト作成」
+
+### 1.プロジェクトを作成
+### 2.作成したプロジェクトを選択して、APIを作成
+### 3.Google Calendar APIを選択
+### 4.認証情報を作成
+### 5.OAuth同意画面()を設定
+### 6.OAuthクライアントID(承認済みリダイレクトURI：http://localhost:8000/settings/google-calendar/callback)
+### 7.サービスアカウントの作成
+### 8.サービスアカウントと共有アカウントを連携
+ 1,作成したサービスアカウントのメールアドレスをコピー<br>
+ 2,サービスアカウントを共有するユーザーに追加<br>
+### 9.キー情報の設定とダウンロード
+ keyの作成後ダウンロードする
+### 10. composerをインストール
+ sail composer require google/apiclient
+### 11. .env に設定する(GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRETはダウンロードしたものGOOGLE_REDIRECT_URIはOAuthクライアントIDで設定したURI)
+### 12.config/services.phpに設定
+ 'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+### 参考
+https://zenn.dev/morikuma/articles/53ffb6301bc61a

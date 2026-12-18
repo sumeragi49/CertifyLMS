@@ -17,6 +17,7 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentGoalController;
 use App\Http\Controllers\EnrollmentManagementController;
 use App\Http\Controllers\EnrollmentNoteController;
+use App\Http\Controllers\GoogleCalendarConnectController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LearningHourTargetController;
 use App\Http\Controllers\MeetingController;
@@ -538,6 +539,15 @@ Route::middleware(['auth', 'role:coach'])->prefix('coach')->name('coach.')->grou
 });
 
 // ============================================================
+// コーチ専用 —  google calendarとの連携
+// ============================================================
+Route::middleware(['auth', 'role:coach', 'active-learning'])->group(function () {
+    Route::get('/settings/google-calendar/connect', [GoogleCalendarConnectController::class, 'connect'])->name('settings.google-calendar.redirect');
+    Route::get('/settings/google-calendar/callback', [GoogleCalendarConnectController::class, 'callback'])->name('settings.google-calendar.callback');
+    Route::delete('/settings/google-calendar', [GoogleCalendarConnectController::class, 'disconnect'])->name('settings.google-calendar.destroy');
+});
+
+// ============================================================
 // コーチ専用ルート — 面談可能時間枠の編集
 // ============================================================
 Route::middleware(['auth', 'role:coach'])
@@ -548,6 +558,7 @@ Route::middleware(['auth', 'role:coach'])
         Route::post('/', [SettingsAvailabilityController::class, 'store'])->name('store');
         Route::patch('{availability}', [SettingsAvailabilityController::class, 'update'])->name('update');
         Route::delete('{availability}', [SettingsAvailabilityController::class, 'destroy'])->name('destroy');
+
     });
 
 // ============================================================
