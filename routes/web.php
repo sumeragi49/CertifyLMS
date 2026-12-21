@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\AiChatController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\Auth\OnboardingController;
 use App\Http\Controllers\BrowseController;
@@ -148,6 +149,20 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
         ->name('enrollment-goals.markAchieved');
     Route::delete('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'unmarkAchieve'])
         ->name('enrollment-goals.unmarkAchieved');
+
+    // Ai Chatの接続
+    Route::get('/ai-chat', [AiChatController::class, 'index'])
+        ->name('ai-chat.index');
+    Route::post('/ai-chat/conversations', [AiChatController::class, 'store'])
+        ->name('ai-chat.conversations.store');
+    Route::get('/ai-chat/conversations/{conversation}', [AiChatController::class, 'show'])
+        ->name('ai-chat.conversations.show');
+    Route::patch('/ai-chat/conversations/{conversation}', [AiChatController::class, 'update'])
+        ->name('ai-chat.conversations.update');
+    Route::delete('/ai-chat/conversations/{conversation}', [AiChatController::class, 'destroy'])
+        ->name('ai-chat.conversations.destroy');
+    Route::post('/ai-chat/conversations/{conversation}/messages', [AiChatController::class, 'messageStore'])
+        ->name('ai-chat.conversations.messages.store');
 });
 
 // ============================================================
