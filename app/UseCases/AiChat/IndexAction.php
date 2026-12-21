@@ -15,13 +15,14 @@ final class IndexAction
      */
     public function __invoke(User $student): array
     {
-        $conversations = AiConversation::query()
+        $conversation = AiConversation::query()
             ->with('user', 'enrollment', 'section', 'messages')
             ->where('user_id', $student->id)
-            ->get();
+            ->orderBy('created_at', 'desc')
+            ->first();
 
         return [
-            'conversations' => $conversations,
+            'conversation' => $conversation,
         ];
     }
 }

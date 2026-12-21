@@ -37,9 +37,9 @@ class AiConversationPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, AiConversation $aiConversation): bool
+    public function update(User $user, AiConversation $conversation): bool
     {
-        //
+        return $user->id === $conversation->user_id;
     }
 
     /**

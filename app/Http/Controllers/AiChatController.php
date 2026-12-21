@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\AiChatMessageStatus;
-use App\Http\Requests\AiConversation\StoreRequest;
+use App\Http\Requests\AiConversation\UpdateRequest;
 use App\Http\Requests\AiMessage\MessageStoreRequest;
 use App\Models\AiConversation;
 use App\Models\AiMessage;
@@ -14,6 +14,7 @@ use App\Services\AiChatService;
 use App\UseCases\AiChat\IndexAction;
 use App\UseCases\AiChat\ShowAction;
 use App\UseCases\AiChat\StoreAction;
+use App\UseCases\AiChat\UpdateAction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -32,9 +33,15 @@ class AiChatController extends Controller
 
         $this->authorize('viewAny', AiConversation::class);
 
-        $result = $action($user);
+        $data = $action($request->user());
 
-        return view('ai-chat.empty-state');
+        if (! $data['conversation']) {
+            return view('ai-chat.empty-state');
+        }
+
+        return view('ai-chat.show', [
+            'conversation' => $data['conversation'],
+        ]);
     }
 
     /**
@@ -114,9 +121,13 @@ class AiChatController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(UpdateRequest $request, AiConversation $conversation, UpdateAction $action): RedirectResponse
     {
-        //
+        $action($conversation, $request->validated());
+
+        return redirect()
+            ->route('ai-chat.conversations.show', $conversation)
+            ->with('success', 'チャットを更新しました。');
     }
 
     /**
