@@ -45,9 +45,9 @@ class AiConversationPolicy
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, AiConversation $aiConversation): bool
+    public function delete(User $user, AiConversation $conversation): bool
     {
-        //
+        return $user->id === $conversation->user_id;
     }
 
     /**

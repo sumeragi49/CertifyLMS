@@ -11,6 +11,7 @@ use App\Models\AiConversation;
 use App\Models\AiMessage;
 use App\Models\User;
 use App\Services\AiChatService;
+use App\UseCases\AiChat\DestroyAction;
 use App\UseCases\AiChat\IndexAction;
 use App\UseCases\AiChat\ShowAction;
 use App\UseCases\AiChat\StoreAction;
@@ -133,9 +134,23 @@ class AiChatController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(AiConversation $conversation, DestroyAction $action): RedirectResponse
     {
-        //
+        $user = auth()->user();
+
+        $this->authorize('delete', $conversation);
+
+        $action($conversation);
+
+        $secondConversation = AiConversation::query()
+            ->with('user', 'enrollment', 'section', 'messages')
+            ->where('user_id', $user->id)
+            ->latest()
+            ->first();
+
+        return redirect()
+            ->route('ai-chat.index')
+            ->with('success', 'チャットを削除しました。');
     }
 
     /**

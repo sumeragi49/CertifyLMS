@@ -18,7 +18,7 @@ final class IndexAction
         $conversation = AiConversation::query()
             ->with('user', 'enrollment', 'section', 'messages')
             ->where('user_id', $student->id)
-            ->orderBy('created_at', 'desc')
+            ->latest()
             ->first();
 
         return [

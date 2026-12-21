@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignUlid('ai_conversation_id')
                 ->nullable()
                 ->constrained('ai_conversations')
-                ->restrictOnDelete();
+                ->cascadeOnDelete();
             $table->text('content', 2000);
             $table->string('status')->default('pending');
             $table->string('role')->default('user');
