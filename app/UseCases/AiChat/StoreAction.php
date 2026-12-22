@@ -22,11 +22,13 @@ final class StoreAction
         return DB::transaction(function () use ($student, $validated) {
             $conversation = AiConversation::create([
                 'user_id' => $student->id,
+                'enrollment_id' => $student->default_enrollment_id,
+                'last_message_at' => now(),
             ]);
 
             $userMessage = AiMessage::create([
                 'ai_conversation_id' => $conversation->id,
-                'content' => $validated['message'],
+                'content' => $validated['content'],
                 'status' => AiChatMessageStatus::Pending->value,
                 'role' => AiChatMessageRole::User->value,
             ]);

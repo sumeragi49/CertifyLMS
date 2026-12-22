@@ -61,6 +61,7 @@ class AiChatController extends Controller
         if (empty($validated['content'])) {
             $conversation = AiConversation::create([
                 'user_id' => $request->user()->id,
+                'enrollment_id' => $request->user()->default_enrollment_id,
                 'title' => '新しいチャット',
             ]);
 
@@ -79,12 +80,13 @@ class AiChatController extends Controller
 
         try {
             $aiResponse = $aiChatService->sendMessage(
-                userMessage: $validated['content']
+                userMessage: $validated['content'],
             );
 
             $aiMessage = DB::transaction(function () use ($userMessage, $conversation, $aiResponse) {
                 $userMessage->update([
                     'status' => AiChatMessageStatus::Completed->value,
+                    'last_message_at' => now(),
                 ]);
 
                 return AiMessage::create([
@@ -208,7 +210,8 @@ class AiChatController extends Controller
 
         try {
             $aiResponse = $aiChatService->sendMessage(
-                userMessage: $validated['content']
+                userMessage: $validated['content'],
+                pastMessages: $pastMessages,
             );
 
             $aiMessage = DB::transaction(function () use ($userMessage, $conversation, $aiResponse) {

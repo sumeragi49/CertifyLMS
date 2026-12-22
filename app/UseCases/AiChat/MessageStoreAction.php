@@ -25,6 +25,10 @@ final class MessageStoreAction
                 'role' => AiChatMessageRole::User->value,
             ]);
 
+            $conversation->update([
+                'last_message_at' => now(),
+            ]);
+
             return [
                 'userMessage' => $userMessage,
             ];

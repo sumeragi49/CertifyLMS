@@ -22,6 +22,10 @@ class AiConversation extends Model
         'last_message_at',
     ];
 
+    protected $casts = [
+        'last_message_at' => 'datetime',
+    ];
+
     public function messages(): HasMany
     {
         return $this->hasMany(AiMessage::class);

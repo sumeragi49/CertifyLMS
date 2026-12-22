@@ -20,7 +20,6 @@ return new class extends Migration
                 ->restrictOnDelete();
             $table->foreignUlid('enrollment_id')
                 ->nullable()
-                ->unique()
                 ->constrained('enrollments')
                 ->restrictOnDelete();
             $table->foreignUlid('section_id')

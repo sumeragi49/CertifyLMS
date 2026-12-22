@@ -12,7 +12,9 @@ final class UpdateAction
     public function __invoke(AiConversation $conversation, array $validated): AiConversation
     {
         return DB::transaction(function () use ($conversation, $validated) {
-            $conversation->update($validated);
+            $conversation->update([
+                'title' => $validated['title'],
+            ]);
 
             return $conversation->fresh();
         });
