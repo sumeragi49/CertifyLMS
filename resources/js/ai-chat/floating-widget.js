@@ -311,6 +311,7 @@ export function initAiChatWidget() {
             });
             await client.sendSync(content);
         } catch (err) {
+            console.error(err);
             typingNode.remove();
             appendAssistantBubble('送信に失敗しました。', { isError: true });
         } finally {

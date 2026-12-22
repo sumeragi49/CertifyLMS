@@ -151,6 +151,7 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
         ->name('enrollment-goals.unmarkAchieved');
 
     // Ai Chatの接続
+    /*
     Route::get('/ai-chat', [AiChatController::class, 'index'])
         ->name('ai-chat.index');
     Route::post('/ai-chat/conversations', [AiChatController::class, 'store'])
@@ -163,6 +164,7 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
         ->name('ai-chat.conversations.destroy');
     Route::post('/ai-chat/conversations/{conversation}/messages', [AiChatController::class, 'messageStore'])
         ->name('ai-chat.conversations.messages.store');
+    */
 });
 
 // ============================================================
@@ -641,3 +643,19 @@ if (app()->environment('local')) {
         return view('_dev.components');
     })->name('_dev.components');
 }
+
+Route::middleware(['auth', 'role:student', 'ai-chat.enabled'])->group(function () {
+    // Ai Chatの接続
+    Route::get('/ai-chat', [AiChatController::class, 'index'])
+        ->name('ai-chat.index');
+    Route::post('/ai-chat/conversations', [AiChatController::class, 'store'])
+        ->name('ai-chat.conversations.store');
+    Route::get('/ai-chat/conversations/{conversation}', [AiChatController::class, 'show'])
+        ->name('ai-chat.conversations.show');
+    Route::patch('/ai-chat/conversations/{conversation}', [AiChatController::class, 'update'])
+        ->name('ai-chat.conversations.update');
+    Route::delete('/ai-chat/conversations/{conversation}', [AiChatController::class, 'destroy'])
+        ->name('ai-chat.conversations.destroy');
+    Route::post('/ai-chat/conversations/{conversation}/messages', [AiChatController::class, 'messageStore'])
+        ->name('ai-chat.conversations.messages.store');
+});

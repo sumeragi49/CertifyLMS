@@ -25,7 +25,7 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'content' => ['nullable', 'string', 'max:2000'],
+            'content' => ['required', 'string', 'max:2000'],
         ];
     }
 

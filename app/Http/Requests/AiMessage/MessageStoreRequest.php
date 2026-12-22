@@ -23,17 +23,27 @@ class MessageStoreRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('message') && ! $this->has('content')) {
+            $this->merge([
+                'content' => $this->input('message'),
+            ]);
+        }
+    }
+
     public function rules(): array
     {
         return [
-            'message' => ['nullable', 'string', 'max:2000'],
+            'content' => ['required_unless:source,widget', 'nullable', 'string', 'max:2000'],
+            'source' => ['nullable', 'string'],
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'message' => '質問',
+            'content' => '質問',
         ];
     }
 }

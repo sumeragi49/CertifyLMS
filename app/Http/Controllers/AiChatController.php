@@ -18,6 +18,7 @@ use App\UseCases\AiChat\MessageStoreAction;
 use App\UseCases\AiChat\ShowAction;
 use App\UseCases\AiChat\StoreAction;
 use App\UseCases\AiChat\UpdateAction;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -54,28 +55,46 @@ class AiChatController extends Controller
         MessageStoreRequest $request,
         StoreAction $action,
         AiChatService $aiChatService
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $validated = $request->validated();
+
+        if (empty($validated['content'])) {
+            $conversation = AiConversation::create([
+                'user_id' => $request->user()->id,
+                'title' => '新しいチャット',
+            ]);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'conversation' => [
+                        'id' => $conversation->id,
+                    ],
+                ], 201);
+            }
+
+            return redirect()->route('ai-chat.conversations.show', $conversation);
+        }
 
         ['conversation' => $conversation, 'userMessage' => $userMessage] = $action($request->user(), $validated);
 
         try {
             $aiResponse = $aiChatService->sendMessage(
-                userMessage: $validated['message']
+                userMessage: $validated['content']
             );
 
-            DB::transaction(function () use ($userMessage, $conversation, $aiResponse) {
+            $aiMessage = DB::transaction(function () use ($userMessage, $conversation, $aiResponse) {
                 $userMessage->update([
                     'status' => AiChatMessageStatus::Completed->value,
                 ]);
 
-                AiMessage::create([
+                return AiMessage::create([
                     'ai_conversation_id' => $conversation->id,
                     'content' => $aiResponse['reply'],
                     'role' => 'model',
                     'status' => AiChatMessageStatus::Completed->value,
                 ]);
             });
+
         } catch (Throwable $e) {
             Log::error('Gemini Chat Error: '.$e->getMessage(), [
                 'exception' => $e,
@@ -85,7 +104,34 @@ class AiChatController extends Controller
                 'status' => AiChatMessageStatus::Error->value,
             ]);
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => '応答に失敗しました。',
+                ], 500);
+            }
+
             return redirect()->route('ai-chat.index')->with('error', '応答に失敗しました。');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'conversation' => [
+                    'id' => $conversation->id,
+                    'title' => $conversation->title,
+                ],
+                'user_message' => [
+                    'id' => $userMessage->id,
+                    'content' => $userMessage->content,
+                    'role' => $userMessage->role,
+                    'status' => $userMessage->status,
+                ],
+                'assistant_message' => [
+                    'id' => $aiMessage->id,
+                    'content' => $aiMessage->content,
+                    'role' => $aiMessage->role,
+                    'status' => $aiMessage->status,
+                ],
+            ]);
         }
 
         return redirect()
@@ -147,24 +193,30 @@ class AiChatController extends Controller
         StoreRequest $request,
         MessageStoreAction $action,
         AiChatService $aiChatService
-    ): RedirectResponse {
+    ): RedirectResponse|JsonResponse {
         $user = auth()->user();
 
         $validated = $request->validated();
 
         ['userMessage' => $userMessage] = $action($conversation, $validated);
 
+        $pastMessages = $conversation->messages()
+            ->where('id', '<', $userMessage->id)
+            ->orderBy('id')
+            ->get(['content', 'role'])
+            ->toArray();
+
         try {
             $aiResponse = $aiChatService->sendMessage(
                 userMessage: $validated['content']
             );
 
-            DB::transaction(function () use ($userMessage, $conversation, $aiResponse) {
+            $aiMessage = DB::transaction(function () use ($userMessage, $conversation, $aiResponse) {
                 $userMessage->update([
                     'status' => AiChatMessageStatus::Completed->value,
                 ]);
 
-                AiMessage::create([
+                return AiMessage::create([
                     'ai_conversation_id' => $conversation->id,
                     'content' => $aiResponse['reply'],
                     'role' => 'model',
@@ -180,7 +232,34 @@ class AiChatController extends Controller
                 'status' => AiChatMessageStatus::Error->value,
             ]);
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => '応答に失敗しました。',
+                ], 500);
+            }
+
             return redirect()->route('ai-chat.index')->with('error', '応答に失敗しました。');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'conversation' => [
+                    'id' => $conversation->id,
+                    'title' => $conversation->title,
+                ],
+                'user_message' => [
+                    'id' => $userMessage->id,
+                    'content' => $userMessage->content,
+                    'role' => $userMessage->role,
+                    'status' => $userMessage->status,
+                ],
+                'assistant_message' => [
+                    'id' => $aiMessage->id,
+                    'content' => $aiMessage->content,
+                    'role' => $aiMessage->role,
+                    'status' => $aiMessage->status,
+                ],
+            ]);
         }
 
         return redirect()
