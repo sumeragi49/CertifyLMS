@@ -47,7 +47,7 @@ class UpdateRequestTest extends TestCase
         $response->assertForbidden();
     }
 
-    public function test_authorize_returns_false_for_student(): void
+    public function test_authorize_returns_false_for_admin(): void
     {
         $admin = User::factory()->admin()->create();
         $conversation = AiConversation::factory()->create();

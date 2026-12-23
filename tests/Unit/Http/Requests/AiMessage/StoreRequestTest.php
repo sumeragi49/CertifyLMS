@@ -17,7 +17,7 @@ class StoreRequestTest extends TestCase
      */
     use RefreshDatabase;
 
-    public function test_validation_passes_with_valid_plan(): void
+    public function test_validation_passes_with_valid_ai_message(): void
     {
         $student = User::factory()->student()->create();
         $conversation = AiConversation::factory()->create();

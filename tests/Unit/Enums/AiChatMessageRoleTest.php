@@ -12,7 +12,7 @@ class AiChatMessageRoleTest extends TestCase
     /**
      * A basic unit test example.
      */
-    public function test_enum_lists_three_status_values(): void
+    public function test_enum_lists_two_roles_values(): void
     {
         $values = array_map(fn (AiChatMessageRole $s) => $s->value, AiChatMessageRole::cases());
 
