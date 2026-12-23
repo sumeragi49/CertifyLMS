@@ -172,3 +172,21 @@ Google Cloud APIsへアクセス->「コンソール」->「プロジェクト�
 
 ### 参考
 https://zenn.dev/morikuma/articles/53ffb6301bc61a
+
+## geminiとの連携
+
+### 1,APIのインストール
+1,Google AI Studioにアクセス<br>
+2,Get API keyをクリック<br>
+3,プロジェクトを作成し、APIキーを作成してコピーする<br>
+
+### 2,パッケージのインストール
+・sail composer google-gemini-php/laravel<br>
+・sail artisan gemini:install<br>
+
+### 3,laravelでの設定
+・.envにGEMINI_API_KEY= 設定(keyはプロジェクト作成時のAPIキー)<br>
+・.envにAI_CHAT_ENABLED=trueを設定(falseでAI機能を使用不可)<br>
+
+### 参考
+https://zenn.dev/dainaka/scraps/71196f3dcb6d95

@@ -7,6 +7,7 @@ namespace Tests\Unit\Models;
 use App\Enums\EnrollmentStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Models\AiConversation;
 use App\Models\Certification;
 use App\Models\CertificationCoachAssignment;
 use App\Models\Enrollment;
@@ -267,5 +268,20 @@ class UserTest extends TestCase
             User::withTrashed()->find($userId),
             'withTrashed で SoftDelete 済みの user を取得できるはず',
         );
+    }
+
+    public function test_ai_chat_conversations_relation_returns_only_owner_enrollments(): void
+    {
+        // Arrange
+        $student = User::factory()->student()->create();
+        $own = AiConversation::factory()->for($student)->create();
+        AiConversation::factory()->create();
+
+        // Act
+        $results = $student->aiChatConversations;
+
+        // Assert
+        $this->assertCount(1, $results, '対象 user の AiConversation のみが取得されるはず');
+        $this->assertTrue($results->first()->is($own));
     }
 }

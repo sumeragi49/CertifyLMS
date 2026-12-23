@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
-use App\models\Announcement;
+use App\Models\Announcement;
 use App\Models\Certification;
 use App\Models\CertificationCategory;
 use App\Models\Chapter;

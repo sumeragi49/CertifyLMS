@@ -37,6 +37,9 @@ class DatabaseSeeder extends Seeder
             NotificationSeeder::class,
             AnnouncementSeeder::class,
             GoogleCalendarRelationCoachSeeder::class,
+            AiConversationSeeder::class,
+            AiMessageSeeder::class,
+
         ]);
     }
 }
