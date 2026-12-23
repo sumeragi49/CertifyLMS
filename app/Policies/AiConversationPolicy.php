@@ -21,15 +21,15 @@ class AiConversationPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, AiConversation $conversation): bool
+    public function view(User $auth, AiConversation $conversation): bool
     {
-        return $user->id === $conversation->user_id;
+        return $auth->id === $conversation->user_id && $auth->role === UserRole::Student;
     }
 
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $auth): bool
     {
         return $auth->role === UserRole::Student;
     }
@@ -37,32 +37,16 @@ class AiConversationPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, AiConversation $conversation): bool
+    public function update(User $auth, AiConversation $conversation): bool
     {
-        return $user->id === $conversation->user_id;
+        return $auth->id === $conversation->user_id && $auth->role === UserRole::Student;
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, AiConversation $conversation): bool
+    public function delete(User $auth, AiConversation $conversation): bool
     {
-        return $user->id === $conversation->user_id;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, AiConversation $aiConversation): bool
-    {
-        //
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, AiConversation $aiConversation): bool
-    {
-        //
+        return $auth->id === $conversation->user_id && $auth->role === UserRole::Student;
     }
 }
