@@ -16,7 +16,7 @@ final class ShowAction
     {
         return $conversation->load([
             'enrollment',
-            'section.certification',
+            'section.chapter.part.certification',
             'messages' => fn ($q) => $q->orderBy('id'),
         ]);
     }
