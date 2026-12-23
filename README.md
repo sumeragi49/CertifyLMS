@@ -187,3 +187,6 @@ https://zenn.dev/morikuma/articles/53ffb6301bc61a
 ### 3,laravelでの設定
 ・.envにGEMINI_API_KEY= 設定(keyはプロジェクト作成時のAPIキー)<br>
 ・.envにAI_CHAT_ENABLED=trueを設定(falseでAI機能を使用不可)<br>
+
+### 参考
+https://zenn.dev/dainaka/scraps/71196f3dcb6d95
