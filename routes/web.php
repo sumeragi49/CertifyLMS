@@ -23,8 +23,8 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\LearningHourTargetController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingPackController;
-use App\Http\Controllers\MeetingQuotaController;
 use App\Http\Controllers\MeetingQuotaHistoryController;
+use App\Http\Controllers\MeetingTransactionController;
 use App\Http\Controllers\MockExamAnswerController;
 use App\Http\Controllers\MockExamCatalogController;
 use App\Http\Controllers\MockExamController;
@@ -155,9 +155,9 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
         ->name('enrollment-goals.unmarkAchieved');
 
     // 面談パック購入(一覧,購入(stripeへの遷移),購入成功)
-    Route::get('/meeting-quota/checkout', [MeetingQuotaController::class, 'index'])->name('meeting-quota.checkout.select');
-    Route::post('/meeting-quota/checkout', [MeetingQuotaController::class, 'store'])->name('meeting-quota.checkout.create');
-    Route::get('/meeting-quota/success', [MeetingQuotaController::class, 'success'])->name('meeting-quota.checkout.create');
+    Route::get('/meeting-quota/checkout', [MeetingTransactionController::class, 'index'])->name('meeting-quota.checkout.select');
+    Route::post('/meeting-quota/checkout', [MeetingTransactionController::class, 'store'])->name('meeting-quota.checkout.create');
+    Route::get('/meeting-quota/success', [MeetingTransactionController::class, 'success'])->name('meeting-quota.checkout.create');
 });
 
 // ============================================================
