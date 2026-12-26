@@ -190,3 +190,28 @@ https://zenn.dev/morikuma/articles/53ffb6301bc61a
 
 ### 参考
 https://zenn.dev/dainaka/scraps/71196f3dcb6d95
+
+## stripeとの連携
+
+### 1,stripeの設定
+1, stripeでアカウントの作成
+2, 新規でサンドボックスを作成
+3, 公開キーとシークレットキーを作成その後、その二つを自分のlaravelの.envに記載
+
+### 2,Webhookの設定
+1, Stripe CLIをインストール<br>
+curl -fsSL https://cli.stripe.com/install.sh | sh<br>
+source ~/.bashrc<br>
+stripe --version<br>
+2, コマンドラインで stripe login を実行して CLI を設定
+3, イベントのスコープとタイプに応じて、stripe listen を実行し、ローカルホストがシミュレートされたイベントを受信できるようにする<br>
+stripe listen --events checkout.session.completed --forward-to http://localhost:8000/webhooks/stripe<br>
+4, 実行後、whsec_から始まるコードを.envのSTRIPE_WEBHOOK_SECRET=に貼り付ける<br>
+
+*面談パック購入時stripe listen --events checkout.session.completed --forward-to http://localhost:8000/webhooks/stripeを入力した状態で購入しなければ、webhookが機能しないため、データ作成がなされない<br>
+
+### 参考
+・https://qiita.com/Lana0342/items/88109d0aa86cbbe7e503<br>
+・https://docs.stripe.com/webhooks?locale=ja-JP&snapshot-or-thin=snapshot<br>
+・https://zenn.dev/ai_generation/articles/ffa94906eec8a3<br>
+
