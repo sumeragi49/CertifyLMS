@@ -64,7 +64,7 @@ Route::get('/', function () {
 });
 
 // stripeの署名検証 URL
-Route::post('/webhooks/stripe');
+Route::post('/webhooks/stripe', [MeetingTransactionController::class, 'webhook'])->name('stripe.webhook');
 
 // ============================================================
 // 認証フロー(オンボーディング: 招待 URL 経由の初回登録)
@@ -156,8 +156,8 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
 
     // 面談パック購入(一覧,購入(stripeへの遷移),購入成功)
     Route::get('/meeting-quota/checkout', [MeetingTransactionController::class, 'index'])->name('meeting-quota.checkout.select');
-    Route::post('/meeting-quota/checkout', [MeetingTransactionController::class, 'store'])->name('meeting-quota.checkout.create');
-    Route::get('/meeting-quota/success', [MeetingTransactionController::class, 'success'])->name('meeting-quota.checkout.create');
+    Route::post('/meeting-quota/checkout', [MeetingTransactionController::class, 'create'])->name('meeting-quota.checkout.create');
+    Route::get('/meeting-quota/success', [MeetingTransactionController::class, 'success'])->name('meeting-quota.checkout.success');
 });
 
 // ============================================================

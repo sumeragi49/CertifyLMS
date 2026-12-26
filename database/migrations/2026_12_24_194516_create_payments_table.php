@@ -18,9 +18,10 @@ return new class extends Migration
             $table->foreignUlid('meeting_pack_id')
                 ->constrained('meeting_packs')
                 ->restrictOnDelete();
+            $table->string('stripe_checkout_session_id')->unique();
             $table->integer('quantity');
             $table->integer('amount');
-            $table->string('status');
+            $table->string('status')->nullable();
             $table->timestamps();
         });
     }
