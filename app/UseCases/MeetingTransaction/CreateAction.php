@@ -9,7 +9,7 @@ use App\Models\User;
 use Stripe\Checkout\Session;
 use Stripe\Stripe;
 
-final class CreateAction
+class CreateAction
 {
     public function __invoke(User $student, MeetingPack $plan): string
     {

@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Stripe\Checkout\Session;
 use Stripe\Event;
 
-final class RecordTransactionAction
+class RecordTransactionAction
 {
     public function __invoke(Event $event): ?MeetingQuotaTransaction
     {
