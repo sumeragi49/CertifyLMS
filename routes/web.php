@@ -24,6 +24,7 @@ use App\Http\Controllers\LearningHourTargetController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingPackController;
 use App\Http\Controllers\MeetingQuotaHistoryController;
+use App\Http\Controllers\MeetingTransactionController;
 use App\Http\Controllers\MockExamAnswerController;
 use App\Http\Controllers\MockExamCatalogController;
 use App\Http\Controllers\MockExamController;
@@ -61,6 +62,9 @@ Route::get('/', function () {
         ? redirect()->route('dashboard.index')
         : redirect('/login');
 });
+
+// stripeの署名検証 URL
+Route::post('/webhooks/stripe', [MeetingTransactionController::class, 'webhook'])->name('stripe.webhook');
 
 // ============================================================
 // 認証フロー(オンボーディング: 招待 URL 経由の初回登録)
@@ -150,21 +154,10 @@ Route::middleware(['auth', 'role:student', 'active-learning'])->group(function (
     Route::delete('/enrollment-goals/{goal}/achieve', [EnrollmentGoalController::class, 'unmarkAchieve'])
         ->name('enrollment-goals.unmarkAchieved');
 
-    // Ai Chatの接続
-    /*
-    Route::get('/ai-chat', [AiChatController::class, 'index'])
-        ->name('ai-chat.index');
-    Route::post('/ai-chat/conversations', [AiChatController::class, 'store'])
-        ->name('ai-chat.conversations.store');
-    Route::get('/ai-chat/conversations/{conversation}', [AiChatController::class, 'show'])
-        ->name('ai-chat.conversations.show');
-    Route::patch('/ai-chat/conversations/{conversation}', [AiChatController::class, 'update'])
-        ->name('ai-chat.conversations.update');
-    Route::delete('/ai-chat/conversations/{conversation}', [AiChatController::class, 'destroy'])
-        ->name('ai-chat.conversations.destroy');
-    Route::post('/ai-chat/conversations/{conversation}/messages', [AiChatController::class, 'messageStore'])
-        ->name('ai-chat.conversations.messages.store');
-    */
+    // 面談パック購入(一覧,購入(stripeへの遷移),購入成功)
+    Route::get('/meeting-quota/checkout', [MeetingTransactionController::class, 'index'])->name('meeting-quota.checkout.select');
+    Route::post('/meeting-quota/checkout', [MeetingTransactionController::class, 'create'])->name('meeting-quota.checkout.create');
+    Route::get('/meeting-quota/success', [MeetingTransactionController::class, 'success'])->name('meeting-quota.checkout.success');
 });
 
 // ============================================================

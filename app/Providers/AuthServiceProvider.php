@@ -23,6 +23,7 @@ use App\Models\MockExam;
 use App\Models\MockExamQuestion;
 use App\Models\MockExamSession;
 use App\Models\Part;
+use App\Models\Payment;
 use App\Models\Plan;
 use App\Models\QaReply;
 use App\Models\QaThread;
@@ -56,6 +57,7 @@ use App\Policies\MockExamSessionPolicy;
 use App\Policies\NotificationPolicy;
 use App\Policies\PartPolicy;
 use App\Policies\PartViewPolicy;
+use App\Policies\PaymentPolicy;
 use App\Policies\PlanPolicy;
 use App\Policies\QuestionCategoryPolicy;
 use App\Policies\ReplyPolicy;
@@ -111,6 +113,7 @@ class AuthServiceProvider extends ServiceProvider
         EnrollmentGoal::class => EnrollmentGoalPolicy::class,
         EnrollmentNote::class => EnrollmentNotePolicy::class,
         Announcement::class => AnnouncementPolicy::class,
+        Payment::class => PaymentPolicy::class,
     ];
 
     /**
