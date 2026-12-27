@@ -14,6 +14,7 @@ use App\Http\Controllers\ChapterController;
 use App\Http\Controllers\ChatRoomController;
 use App\Http\Controllers\ContentSearchController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EnrollmentGoalController;
 use App\Http\Controllers\EnrollmentManagementController;
@@ -98,6 +99,8 @@ Route::middleware('auth')->group(function () {
     Route::delete('/settings/avatar', [AvatarController::class, 'destroy'])->name('settings.avatar.destroy');
     Route::put('/settings/password', [PasswordController::class, 'update'])->name('settings.password.update');
 
+    // 修了証のダウンロード
+    Route::get('/certificates/{certificate}/download', [DownloadController::class, 'pdf'])->name('certificates.download');
 });
 
 // ============================================================
