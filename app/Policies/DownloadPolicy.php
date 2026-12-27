@@ -17,7 +17,7 @@ class DownloadPolicy
     {
         return match ($auth->role) {
             UserRole::Admin => true,
-            UserRole::Coach => true && $this->assignedCoach($auth, $chapter),
+            UserRole::Coach => true && $this->assignedCoach($auth, $certificate),
             UserRole::Student => true && $auth->id === $certificate->user_id,
             default => false,
         };
