@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Models\Announcement;
+use App\Models\Certificate;
 use App\Models\Certification;
 use App\Models\CertificationCategory;
 use App\Models\Chapter;
@@ -42,6 +43,7 @@ use App\Policies\ChapterPolicy;
 use App\Policies\ChapterViewPolicy;
 use App\Policies\ChatRoomPolicy;
 use App\Policies\CoachAvailabilityPolicy;
+use App\Policies\DownloadPolicy;
 use App\Policies\EnrollmentGoalPolicy;
 use App\Policies\EnrollmentNotePolicy;
 use App\Policies\EnrollmentPolicy;
@@ -114,6 +116,7 @@ class AuthServiceProvider extends ServiceProvider
         EnrollmentNote::class => EnrollmentNotePolicy::class,
         Announcement::class => AnnouncementPolicy::class,
         Payment::class => PaymentPolicy::class,
+        Certificate::class => DownloadPolicy::class,
     ];
 
     /**
