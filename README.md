@@ -235,3 +235,7 @@ sail artisan vendor:publish --provider="Barryvdh\DomPDF\ServiceProvider"<br>
 
 ### ダウンロードした修了証のPDFはadobeで開くのがおすすめ
 
+### 参考
+https://biz.addisteria.com/laravel_dompdf/<br>
+https://reffect.co.jp/laravel/how_to_create_pdf_in_laravel<br>
+
