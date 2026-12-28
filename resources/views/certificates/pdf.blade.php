@@ -4,9 +4,22 @@
     <meta charset="UTF-8">
     <title>修了証</title>
     <style>
+        @font-face{
+            font-family: ipaexg;
+            font-style: normal;
+            font-weight: normal;
+            src:url('{{ storage_path('fonts/ipaexg.ttf')}}');
+        }
+        @font-face{
+            font-family: ipaexg;
+            font-style: bold;
+            font-weight: bold;
+            src:url('{{ storage_path('fonts/ipaexg.ttf')}}');
+        }
         body {
             color: #0F2E2A;
             font-size: 11pt;
+            font-family: 'ipaexg';
         }
         .frame-outer {
             border: 1.5pt solid #0D9488;

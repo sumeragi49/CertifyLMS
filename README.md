@@ -215,3 +215,27 @@ stripe listen --events checkout.session.completed --forward-to http://localhost:
 ・https://docs.stripe.com/webhooks?locale=ja-JP&snapshot-or-thin=snapshot<br>
 ・https://zenn.dev/ai_generation/articles/ffa94906eec8a3<br>
 
+## PDF出力
+
+### 1,パッケージのインストール
+sail composer require barryvdh/laravel-dompdf<br>
+
+### 2,config/dompdf.phpの実装
+sail artisan vendor:publish --provider="Barryvdh\DomPDF\ServiceProvider"<br>
+
+### 3,config/dompdf.phpの設定変更
+'options' => [<br>
+    'font_dir' => storage_path('fonts'), <br>'font_cache' => storage_path('fonts'),<br> 'default_font' => 'ipaexg',<br>
+    ],<br>
+
+### 4,フォント用ディレクトリの設定
+1,mkdir storage/fontsでstorage/fontsを作成<br>
+2,https://moji.or.jp/ipafont/ipaex00401/からIPAexゴシック(Ver.004.01)をダウンロード<br>
+3,解凍したファイルからipaexgを作成したstorage/fontに入れる<br>
+
+### ダウンロードした修了証のPDFはadobeで開くのがおすすめ
+
+### 参考
+https://biz.addisteria.com/laravel_dompdf/<br>
+https://reffect.co.jp/laravel/how_to_create_pdf_in_laravel<br>
+
