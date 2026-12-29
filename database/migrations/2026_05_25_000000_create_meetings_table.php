@@ -40,6 +40,8 @@ return new class extends Migration
             $table->dateTime('notification_one_hour_before_at')->nullable();
             $table->timestamps();
 
+            $table->unique(['coach_id', 'scheduled_at'], 'meetings_coach_scheduled_at_uq');
+
             // 受講生別履歴一覧 / 自動完了 Schedule Command 高速化のための補助 INDEX
             $table->index(['student_id', 'scheduled_at']);
             $table->index(['status', 'scheduled_at']);
