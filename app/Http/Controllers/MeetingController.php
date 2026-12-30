@@ -26,6 +26,7 @@ use App\Services\CoachMeetingLoadService;
 use App\Services\GoogleCalendarService;
 use App\Services\MeetingAvailabilityService;
 use App\Services\MeetingQuotaService;
+use App\UseCases\Meeting\IndexAction;
 use App\UseCases\MeetingQuota\ConsumeQuotaAction;
 use App\UseCases\MeetingQuota\RefundQuotaAction;
 use Carbon\Carbon;
@@ -51,24 +52,15 @@ class MeetingController extends Controller
     /**
      * 受講生本人の面談一覧。filter (upcoming/past/all) クエリで履歴を切り替える。
      */
-    public function index(IndexRequest $request, MeetingQuotaService $meetingQuota): View
+    public function index(IndexRequest $request, IndexAction $action, MeetingQuotaService $meetingQuota): View
     {
-        $filter = $request->validated('filter') ?? 'upcoming';
+        $student = $request->user();
 
-        $query = Meeting::query()
-            ->with(['enrollment.certification', 'coach'])
-            ->forStudent($request->user())
-            ->orderByDesc('scheduled_at');
-
-        $meetings = match ($filter) {
-            'past' => $query->past()->paginate(20),
-            'all' => $query->paginate(20),
-            default => $query->upcoming()->paginate(20),
-        };
+        $result = $action($student, $request);
 
         return view('meeting.index', [
-            'meetings' => $meetings,
-            'filter' => $filter,
+            'meetings' => $result['meetings'],
+            'filter' => $result['filter'],
             'meetingsRemaining' => $meetingQuota->remaining($request->user()),
         ]);
     }
