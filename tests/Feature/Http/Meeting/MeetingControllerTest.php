@@ -32,6 +32,8 @@ class MeetingControllerTest extends TestCase
 
     public function test_student_index_lists_only_own_meetings(): void
     {
+        $this->withoutExceptionHandling();
+
         $student = User::factory()->student()->inProgress()->create();
         $otherStudent = User::factory()->student()->inProgress()->create();
         $coach = User::factory()->coach()->create();

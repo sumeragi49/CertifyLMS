@@ -4,39 +4,31 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Enums\EnrollmentStatus;
-use App\Enums\MeetingStatus;
-use App\Events\MeetingCancelReserved;
-use App\Events\MeetingReserved;
-use App\Exceptions\MeetingQuota\InsufficientMeetingQuotaException;
-use App\Exceptions\Mentoring\MeetingAlreadyStartedException;
-use App\Exceptions\Mentoring\MeetingNoAvailableCoachException;
-use App\Exceptions\Mentoring\MeetingStatusTransitionException;
 use App\Http\Requests\Meeting\AvailabilityRequest;
 use App\Http\Requests\Meeting\IndexAsCoachRequest;
 use App\Http\Requests\Meeting\IndexRequest;
 use App\Http\Requests\Meeting\StoreRequest;
 use App\Http\Requests\Meeting\UpsertMemoRequest;
-use App\Models\Certification;
 use App\Models\Enrollment;
 use App\Models\Meeting;
-use App\Models\MeetingMemo;
-use App\Models\User;
 use App\Services\CoachMeetingLoadService;
 use App\Services\GoogleCalendarService;
 use App\Services\MeetingAvailabilityService;
 use App\Services\MeetingQuotaService;
+use App\UseCases\Meeting\CancelAction;
+use App\UseCases\Meeting\CreateAction;
+use App\UseCases\Meeting\CreateFallbackAction;
+use App\UseCases\Meeting\IndexAction;
+use App\UseCases\Meeting\IndexAsCoachAction;
+use App\UseCases\Meeting\ShowAction;
+use App\UseCases\Meeting\StoreAction;
+use App\UseCases\Meeting\UpsertMemoAction;
 use App\UseCases\MeetingQuota\ConsumeQuotaAction;
 use App\UseCases\MeetingQuota\RefundQuotaAction;
 use Carbon\Carbon;
-use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
-use Throwable;
 
 /**
  * 1on1 面談予約 (Meeting) の HTTP エントリポイント。
@@ -51,24 +43,15 @@ class MeetingController extends Controller
     /**
      * 受講生本人の面談一覧。filter (upcoming/past/all) クエリで履歴を切り替える。
      */
-    public function index(IndexRequest $request, MeetingQuotaService $meetingQuota): View
+    public function index(IndexRequest $request, IndexAction $action, MeetingQuotaService $meetingQuota): View
     {
-        $filter = $request->validated('filter') ?? 'upcoming';
+        $student = $request->user();
 
-        $query = Meeting::query()
-            ->with(['enrollment.certification', 'coach'])
-            ->forStudent($request->user())
-            ->orderByDesc('scheduled_at');
-
-        $meetings = match ($filter) {
-            'past' => $query->past()->paginate(20),
-            'all' => $query->paginate(20),
-            default => $query->upcoming()->paginate(20),
-        };
+        $result = $action($student, $request);
 
         return view('meeting.index', [
-            'meetings' => $meetings,
-            'filter' => $filter,
+            'meetings' => $result['meetings'],
+            'filter' => $result['filter'],
             'meetingsRemaining' => $meetingQuota->remaining($request->user()),
         ]);
     }
@@ -76,68 +59,43 @@ class MeetingController extends Controller
     /**
      * コーチ宛の面談一覧。担当受講生 / 受講登録での絞り込みを併せて提供する。
      */
-    public function indexAsCoach(IndexAsCoachRequest $request): View
+    public function indexAsCoach(IndexAsCoachRequest $request, IndexAsCoachAction $action): View
     {
-        $filters = $request->validated();
-        $filter = $filters['filter'] ?? 'upcoming';
-        $studentId = $filters['student'] ?? null;
-        $enrollmentId = $filters['enrollment'] ?? null;
-
-        $query = Meeting::query()
-            ->with(['enrollment.certification', 'student'])
-            ->forCoach($request->user())
-            ->when($studentId, fn ($q, $id) => $q->where('student_id', $id))
-            ->when($enrollmentId, fn ($q, $id) => $q->where('enrollment_id', $id));
-
-        // upcoming: 次の面談を一番上に置く (昇順) / past + all: 直近の活動を一番上 (降順)
-        $meetings = match ($filter) {
-            'past' => $query->past()->orderByDesc('scheduled_at')->paginate(20),
-            'all' => $query->orderByDesc('scheduled_at')->paginate(20),
-            default => $query->upcoming()->orderBy('scheduled_at')->paginate(20),
-        };
+        $result = $action($request->user(), $request);
 
         return view('meeting.coach.index', [
-            'meetings' => $meetings,
-            'filter' => $filter,
-            'studentFilter' => $studentId,
-            'enrollmentFilter' => $enrollmentId,
+            'meetings' => $result['meetings'],
+            'filter' => $result['filter'],
+            'studentFilter' => $result['studentFilter'],
+            'enrollmentFilter' => $result['enrollmentFilter'],
         ]);
     }
 
     /**
      * 面談詳細(当事者共通)。Policy で coach/student の閲覧範囲を絞る。
      */
-    public function show(Meeting $meeting): View
+    public function show(Meeting $meeting, ShowAction $action): View
     {
         $this->authorize('view', $meeting);
 
-        $meeting->loadMissing([
-            'enrollment.certification',
-            'coach',
-            'student',
-            'canceledBy',
-            'meetingMemo',
-        ]);
+        $result = $action($meeting);
 
         return view('meeting.show', [
-            'meeting' => $meeting,
+            'meeting' => $result,
         ]);
     }
 
     /**
      * 予約画面(受講生): URL に Enrollment を含む正規ルートで表示する。
      */
-    public function create(Enrollment $enrollment, MeetingQuotaService $meetingQuota): View
+    public function create(Enrollment $enrollment, CreateAction $action, MeetingQuotaService $meetingQuota): View
     {
         $this->authorize('create', Meeting::class);
 
-        abort_unless($enrollment->user_id === auth()->id(), 403);
-        abort_unless($enrollment->status === EnrollmentStatus::Learning, 403);
-
-        $enrollment->loadMissing('certification');
+        $result = $action($enrollment);
 
         return view('meeting.create', [
-            'enrollment' => $enrollment,
+            'enrollment' => $result,
             'meetingsRemaining' => $meetingQuota->remaining(auth()->user()),
         ]);
     }
@@ -147,17 +105,14 @@ class MeetingController extends Controller
      * `resolve-default-enrollment` Middleware が default 資格に redirect するため、
      * 本 method に到達するのは default 未設定 + 残存 Enrollment が 0 件 or 2+ 件のケース。
      */
-    public function createFallback(): View
+    public function createFallback(CreateFallbackAction $action): View
     {
         $user = auth()->user();
-        $enrollments = $user
-            ?->enrollments()
-            ->whereIn('status', [EnrollmentStatus::Learning->value, EnrollmentStatus::Passed->value])
-            ->with('certification')
-            ->get();
+
+        $result = $action($user);
 
         return view('meeting.empty-state', [
-            'enrollments' => $enrollments ?? collect(),
+            'enrollments' => $result ?? collect(),
         ]);
     }
 
@@ -166,6 +121,7 @@ class MeetingController extends Controller
      * 同時刻 race condition は (coach_id, scheduled_at) UNIQUE 違反として検知し 409 へ変換する。
      */
     public function store(
+        StoreAction $action,
         Enrollment $enrollment,
         StoreRequest $request,
         MeetingAvailabilityService $availabilityService,
@@ -174,89 +130,15 @@ class MeetingController extends Controller
         ConsumeQuotaAction $consumeAction,
         GoogleCalendarService $calendarService,
     ): RedirectResponse {
-        $scheduledAt = Carbon::parse($request->validated('scheduled_at'));
-        $topic = $request->validated('topic');
-        $student = $enrollment->user;
-
-        $meeting = DB::transaction(function () use (
+        $meeting = $action(
             $enrollment,
-            $student,
-            $scheduledAt,
-            $topic,
+            $request,
             $availabilityService,
             $coachLoadService,
             $quotaService,
             $consumeAction,
-            $calendarService,
-        ) {
-            if ($quotaService->remaining($student) < 1) {
-                throw new InsufficientMeetingQuotaException;
-            }
-
-            $availabilityService->validateSlot($enrollment->certification, $scheduledAt);
-
-            $candidates = $this->findAvailableCoaches($enrollment->certification, $scheduledAt);
-            if ($candidates->isEmpty()) {
-                throw new MeetingNoAvailableCoachException;
-            }
-
-            $coach = $coachLoadService->leastLoadedCoach($candidates);
-
-            try {
-                $meeting = Meeting::create([
-                    'enrollment_id' => $enrollment->id,
-                    'coach_id' => $coach->id,
-                    'student_id' => $student->id,
-                    'scheduled_at' => $scheduledAt,
-                    'status' => MeetingStatus::Reserved->value,
-                    'topic' => $topic,
-                    'meeting_url_snapshot' => $coach->meeting_url,
-                ]);
-            } catch (UniqueConstraintViolationException $e) {
-                // 同時刻に他受講生が先行予約した race condition: UNIQUE(coach_id, scheduled_at) で弾かれた
-                throw new MeetingNoAvailableCoachException($e);
-            }
-
-            $transaction = ($consumeAction)($student, $meeting->id);
-            $meeting->update(['meeting_quota_transaction_id' => $transaction->id]);
-
-            DB::afterCommit(function () use ($meeting, $coach, $topic, $calendarService): void {
-                broadcast(new MeetingReserved($meeting->load('student')))->toOthers();
-
-                if ($coach && $coach->googleCredential) {
-                    try {
-                        $start = Carbon::parse($meeting->scheduled_at)->timezone('Asia/Tokyo');
-                        $end = $start->copy()->addHour();
-                        $title = '面談: '.($meeting->student->name ?? '受講生');
-
-                        $description = collect([
-                            $topic ? "相談内容: {$topic}" : null,
-                            $meeting->meeting_url_snapshot ? "面談URL: {$meeting->meeting_url_snapshot}" : null,
-                        ])->filter()->implode("\n");
-
-                        $googleEventId = $calendarService->createEvent(
-                            user: $coach,
-                            title: $title,
-                            start: $start,
-                            end: $end,
-                            description: $meeting->notes ?? 'アプリから予約された面談です。'
-                        );
-
-                        $meeting->update(['google_event_id' => $googleEventId]);
-
-                    } catch (Throwable $e) {
-                        // Google APIの通信エラー等で面談予約自体をロールバックさせない場合はログ記録のみにする
-                        Log::error('Googleカレンダーへの予定登録に失敗しました', [
-                            'meeting_id' => $meeting->id,
-                            'coach_id' => $coach->id,
-                            'error' => $e->getMessage(),
-                        ]);
-                    }
-                }
-            });
-
-            return $meeting->fresh();
-        });
+            $calendarService
+        );
 
         return redirect()
             ->route('meetings.show', $meeting)
@@ -269,52 +151,13 @@ class MeetingController extends Controller
      */
     public function cancel(
         Meeting $meeting,
+        CancelAction $action,
         RefundQuotaAction $refundAction,
         GoogleCalendarService $calendarService,
     ): RedirectResponse {
         $this->authorize('cancel', $meeting);
 
-        $googleEventId = $meeting->google_event_id;
-        $actor = auth()->user();
-
-        $coach = $meeting->coach;
-
-        DB::transaction(function () use ($meeting, $actor, $refundAction) {
-            $locked = Meeting::query()->whereKey($meeting->id)->lockForUpdate()->first();
-            if ($locked === null || $locked->status !== MeetingStatus::Reserved) {
-                throw MeetingStatusTransitionException::forCancel();
-            }
-
-            if ($locked->scheduled_at->lessThanOrEqualTo(now())) {
-                throw new MeetingAlreadyStartedException;
-            }
-
-            $transaction = $refundAction($meeting->student, $meeting->id);
-
-            $locked->update([
-                'status' => MeetingStatus::Canceled->value,
-                'canceled_by_user_id' => $actor->id,
-                'canceled_at' => now(),
-            ]);
-        });
-
-        DB::afterCommit(function () use ($meeting, $coach, $googleEventId, $calendarService): void {
-            broadcast(new MeetingCancelReserved($meeting->load('student', 'coach')))->toOthers();
-
-            if ($coach && $coach->googleCredential && $googleEventId) {
-                try {
-                    $calendarService->deleteEvent($coach, $googleEventId);
-                } catch (Throwable $e) {
-                    // すでにGoogle側で削除済み(404/410)の場合や通信エラー時はログ記録のみ行う
-                    Log::error('Googleカレンダーの予定削除に失敗しました', [
-                        'meeting_id' => $meeting->id,
-                        'coach_id' => $coach->id,
-                        'google_event_id' => $googleEventId,
-                        'error' => $e->getMessage(),
-                    ]);
-                }
-            }
-        });
+        $result = $action($meeting, $refundAction, $calendarService);
 
         return redirect()
             ->route('meetings.show', $meeting)
@@ -324,23 +167,12 @@ class MeetingController extends Controller
     /**
      * 担当コーチによる面談メモ作成・更新。canceled の面談にはメモを残せない。
      */
-    public function upsertMemo(Meeting $meeting, UpsertMemoRequest $request): RedirectResponse
+    public function upsertMemo(Meeting $meeting, UpsertMemoRequest $request, UpsertMemoAction $action): RedirectResponse
     {
-        $body = $request->validated('body');
-
-        DB::transaction(function () use ($meeting, $body) {
-            if (! in_array($meeting->status, [MeetingStatus::Reserved, MeetingStatus::Completed], true)) {
-                throw MeetingStatusTransitionException::forMemo();
-            }
-
-            MeetingMemo::updateOrCreate(
-                ['meeting_id' => $meeting->id],
-                ['body' => $body],
-            );
-        });
+        $meeting = $action($meeting, $request);
 
         return redirect()
-            ->route('meetings.show', $meeting)
+            ->route('meetings.show', $meeting->meeting)
             ->with('success', '面談メモを保存しました。');
     }
 
@@ -363,29 +195,5 @@ class MeetingController extends Controller
                 'available_coach_count' => $slot['available_coach_count'],
             ])->all(),
         ]);
-    }
-
-    /**
-     * 担当コーチ集合のうち、(1) 当該時刻に有効な availability 枠があり、
-     * (2) 当該時刻に reserved / completed の Meeting を持たないコーチ集合を返す。
-     *
-     * @return Collection<int, User>
-     */
-    private function findAvailableCoaches(Certification $certification, Carbon $scheduledAt): Collection
-    {
-        $time = $scheduledAt->format('H:i:s');
-
-        return $certification->coaches()
-            ->whereHas('coachAvailabilities', function ($q) use ($scheduledAt, $time) {
-                $q->where('day_of_week', $scheduledAt->dayOfWeek)
-                    ->where('is_active', true)
-                    ->where('start_time', '<=', $time)
-                    ->where('end_time', '>', $time);
-            })
-            ->whereDoesntHave('meetingsAsCoach', function ($q) use ($scheduledAt) {
-                $q->where('scheduled_at', $scheduledAt)
-                    ->whereIn('status', [MeetingStatus::Reserved->value, MeetingStatus::Completed->value]);
-            })
-            ->get();
     }
 }
