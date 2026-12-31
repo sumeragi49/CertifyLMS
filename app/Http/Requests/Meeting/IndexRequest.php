@@ -26,7 +26,7 @@ class IndexRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'filter' => ['nullable', 'in:upcoming,past,all'],
+            'tab' => ['nullable', 'in:upcoming,past,all'],
         ];
     }
 }

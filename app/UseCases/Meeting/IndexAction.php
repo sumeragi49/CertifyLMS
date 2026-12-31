@@ -15,7 +15,7 @@ final class IndexAction
      */
     public function __invoke(User $student, Request $request): array
     {
-        $filter = $request->validated('filter') ?? 'upcoming';
+        $filter = $request->validated('tab') ?? 'upcoming';
 
         $query = Meeting::query()
             ->with(['enrollment.certification', 'coach'])

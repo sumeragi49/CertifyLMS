@@ -26,7 +26,7 @@ class IndexAsCoachRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'filter' => ['nullable', 'in:upcoming,past,all'],
+            'tab' => ['nullable', 'in:upcoming,past,all'],
             'student' => ['nullable', 'ulid', 'exists:users,id'],
             'enrollment' => ['nullable', 'ulid', 'exists:enrollments,id'],
         ];
