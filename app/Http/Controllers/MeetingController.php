@@ -26,6 +26,7 @@ use App\Services\CoachMeetingLoadService;
 use App\Services\GoogleCalendarService;
 use App\Services\MeetingAvailabilityService;
 use App\Services\MeetingQuotaService;
+use App\UseCases\Meeting\CreateAction;
 use App\UseCases\Meeting\IndexAction;
 use App\UseCases\Meeting\IndexAsCoachAction;
 use App\UseCases\Meeting\ShowAction;
@@ -92,24 +93,21 @@ class MeetingController extends Controller
         $result = $action($meeting);
 
         return view('meeting.show', [
-            'meeting' => $meeting,
+            'meeting' => $result,
         ]);
     }
 
     /**
      * 予約画面(受講生): URL に Enrollment を含む正規ルートで表示する。
      */
-    public function create(Enrollment $enrollment, MeetingQuotaService $meetingQuota): View
+    public function create(Enrollment $enrollment, CreateAction $action, MeetingQuotaService $meetingQuota): View
     {
         $this->authorize('create', Meeting::class);
 
-        abort_unless($enrollment->user_id === auth()->id(), 403);
-        abort_unless($enrollment->status === EnrollmentStatus::Learning, 403);
-
-        $enrollment->loadMissing('certification');
+        $result = $action($enrollment);
 
         return view('meeting.create', [
-            'enrollment' => $enrollment,
+            'enrollment' => $result,
             'meetingsRemaining' => $meetingQuota->remaining(auth()->user()),
         ]);
     }
