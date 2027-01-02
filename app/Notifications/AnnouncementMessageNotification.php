@@ -6,11 +6,12 @@ namespace App\Notifications;
 
 use App\Models\Announcement;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
 
-class AnnouncementMessageNotification extends Notification
+class AnnouncementMessageNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 

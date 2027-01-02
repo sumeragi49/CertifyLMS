@@ -68,6 +68,21 @@ services:
             - sail
         depends_on:
             - mysql
+    queue-worker:
+        image: 'sail-8.5/app'
+        extra_hosts:
+            - 'host.docker.internal:host-gateway'
+        environment:
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        depends_on:
+            - mysql
+        restart: unless-stopped
+        command: php artisan queue:work --tries=3 --timeout=90
 networks:
     sail:
         driver: bridge
