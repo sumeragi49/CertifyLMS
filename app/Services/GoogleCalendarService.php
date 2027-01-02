@@ -15,7 +15,7 @@ class GoogleCalendarService
 {
     public function execute(): Client
     {
-        $client = new Client;
+        $client = app()->make(Client::class);
         $client->setClientId(config('services.google.client_id'));
         $client->setClientSecret(config('services.google.client_secret'));
         $client->setRedirectUri(Config('services.google.redirect'));
@@ -28,10 +28,10 @@ class GoogleCalendarService
 
     public function getCalendarId(string $accessToken): string
     {
-        $client = new Client;
+        $client = app()->make(Client::class);
         $client->setAccessToken($accessToken);
 
-        $service = new Calendar($client);
+        $service = app()->make(Calendar::class, ['clientOrConfig' => $client]);
         $calendar = $service->calendars->get('primary');
 
         return $calendar->getId();
@@ -55,22 +55,18 @@ class GoogleCalendarService
             return [$dummyEvent];
         }
 
-        // 以降は通常の Google API 通信処理...
         $client = $this->clientForUser($user);
 
-        // ユーザーのトークンがセットされたGoogle\Clientを取得
         $client = $this->clientForUser($user);
-        $service = new Calendar($client);
+        $service = app()->make(Calendar::class, ['clientOrConfig' => $client]);
 
-        // 連携時に保存したカレンダーID（未保存なら 'primary'）
         $calendarId = $user->googleCredential->calendar_id ?? 'primary';
 
-        // 取得オプションの指定
         $optParams = [
-            'timeMin' => $start->toRfc3339String(), // 取得開始日時（ISO8601/RFC3339形式）
-            'timeMax' => $end->toRfc3339String(),   // 取得終了日時
-            'singleEvents' => true,                      // 繰り返し予定を個別のイベントに展開する
-            'orderBy' => 'startTime',               // 開始時間順にソート（singleEvents=trueが必須）
+            'timeMin' => $start->toRfc3339String(),
+            'timeMax' => $end->toRfc3339String(),
+            'singleEvents' => true,
+            'orderBy' => 'startTime',
         ];
 
         $results = $service->events->listEvents($calendarId, $optParams);
@@ -87,22 +83,21 @@ class GoogleCalendarService
             throw new RuntimeException('Googleカレンダーが連携されていません。');
         }
 
-        $client = new Client;
+        $client = app()->make(Client::class);
         $client->setClientId(config('services.google.client_id'));
         $client->setClientSecret(config('services.google.client_secret'));
         $client->setRedirectUri(config('services.google.redirect'));
         $client->addScope(Calendar::CALENDAR);
 
-        // DBに保存されているトークン情報をセット
         $client->setAccessToken([
             'access_token' => $credential->access_token,
             'refresh_token' => $credential->refresh_token,
             'expires_in' => $credential->expires_at
                 ? max(0, now()->diffInSeconds($credential->expires_at, false))
                 : 0,
+            'created' => now()->timestamp,
         ]);
 
-        // アクセストークンの期限が切れている場合はリフレッシュトークンで再取得
         if ($client->isAccessTokenExpired()) {
             if (! $credential->refresh_token) {
                 throw new RuntimeException('リフレッシュトークンが存在しません。再連携が必要です。');
@@ -114,7 +109,6 @@ class GoogleCalendarService
                 throw new RuntimeException('トークンの更新に失敗しました: '.($newToken['error_description'] ?? $newToken['error']));
             }
 
-            // 新しいトークンでDBを更新
             $credential->update([
                 'access_token' => $newToken['access_token'],
                 'refresh_token' => $newToken['refresh_token'] ?? $credential->refresh_token,
@@ -133,7 +127,7 @@ class GoogleCalendarService
         ?string $description = null
     ): string {
         $client = $this->clientForUser($user);
-        $service = new Calendar($client);
+        $service = app()->make(Calendar::class, ['clientOrConfig' => $client]);
 
         $calendarId = $user->googleCredential->calendar_id ?? 'primary';
 
@@ -158,7 +152,7 @@ class GoogleCalendarService
     public function deleteEvent(User $user, string $eventId): void
     {
         $client = $this->clientForUser($user);
-        $service = new Calendar($client);
+        $service = app()->make(Calendar::class, ['clientOrConfig' => $client]);
 
         $calendarId = $user->googleCredential->calendar_id ?? 'primary';
 
