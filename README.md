@@ -239,3 +239,18 @@ sail artisan vendor:publish --provider="Barryvdh\DomPDF\ServiceProvider"<br>
 https://biz.addisteria.com/laravel_dompdf/<br>
 https://reffect.co.jp/laravel/how_to_create_pdf_in_laravel<br>
 
+## メール配信の非同期化
+
+### 1, .envの設定変更(自身で設定が必要)
+QUEUE_CONNECTION=database<br>
+
+### 2, jobs tableの作成
+sail artisan queue:table<br>
+
+### 3, failed_jobs tableの作成
+sail artisan queue:failed-table<br>
+
+### 参考
+https://reffect.co.jp/laravel/laravel-job-queue-easy-setup<br>
+
+
