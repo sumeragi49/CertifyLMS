@@ -33,18 +33,21 @@ class AiChatService
         }
 
         $model = (string) config('ai-chat.gemini.model', 'gemini-3.5-flash-lite');
-        $chat = Gemini::generativeModel(model: $model)
-            ->startChat(history: $history);
 
-        $response = $chat->sendMessage($userMessage);
+        return retry(3, function () use ($model, $history, $userMessage) {
+            $chat = Gemini::generativeModel(model: $model)
+                ->startChat(history: $history);
 
-        $replyText = collect($response->parts())
-            ->map(fn ($part) => $part->text ?? '')
-            ->implode('');
+            $response = $chat->sendMessage($userMessage);
 
-        return [
-            'reply' => $replyText,
-            'history' => $chat->history,
-        ];
+            $replyText = collect($response->parts())
+                ->map(fn ($part) => $part->text ?? '')
+                ->implode('');
+
+            return [
+                'reply' => $replyText,
+                'history' => $chat->history,
+            ];
+        }, 100);
     }
 }
