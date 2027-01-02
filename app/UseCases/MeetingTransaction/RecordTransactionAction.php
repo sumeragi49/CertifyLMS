@@ -45,10 +45,12 @@ class RecordTransactionAction
 
             return MeetingQuotaTransaction::firstOrCreate(
                 [
-                    'user_id' => $userId,
-                    'type' => MeetingQuotaTransactionType::Purchased,
-                    'amount' => $plan->meeting_count,
                     'related_payment_id' => $payment->id,
+                    'type' => MeetingQuotaTransactionType::Purchased,
+                ],
+                [
+                    'user_id' => $userId,
+                    'amount' => $plan->meeting_count,
                     'note' => $plan->description,
                     'occurred_at' => $now,
                 ]
